@@ -21,7 +21,8 @@ module.exports = async function isLoggedIn(req, res, next) {
             const user = await User.findByEmail(decoded.email);
             if (!user) return ResponseHandler.fail(res, 401, 'Unauthorized: User not found');
             if (user.isSuspended) return ResponseHandler.fail(res, 403, SUSPENDED);
-            user.role = roleOf(user); // only the owner account keeps a staff role
+            // Only the owner's password session keeps a staff role
+            user.role = decoded.provider === 'local' ? roleOf(user) : 'user';
             req.user = user;
             return next();
         }
@@ -43,7 +44,9 @@ module.exports = async function isLoggedIn(req, res, next) {
         if (!user) return ResponseHandler.fail(res, 401, 'Unauthorized: User not found');
         if (user.isSuspended) return ResponseHandler.fail(res, 403, SUSPENDED);
 
-        user.role = roleOf(user); // only the owner account keeps a staff role
+        // Google sign-in is for travellers only: the admin area needs the email + password login,
+        // even for the owner's own address
+        user.role = 'user';
         req.user = user;
         return next();
     } catch (err) {

@@ -268,3 +268,14 @@ describe('admin lock', () => {
         expect((await User.findById(traveller._id)).role).toBe('user');
     });
 });
+
+describe('admin needs the password login', () => {
+    it('gives no admin access to a session that did not come from the password login', async () => {
+        const jwt = require('jsonwebtoken');
+        const config = require('../src/config');
+        const owner = await createUser('admin');
+        await request(app).get('/api/v1/admin/stats').set('Cookie', cookieFor(owner)).expect(200);
+        const other = jwt.sign({ email: owner.email, provider: 'google' }, config.auth.jwtSecret);
+        await request(app).get('/api/v1/admin/stats').set('Cookie', `${config.auth.cookieName}=${other}`).expect(403);
+    });
+});

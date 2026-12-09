@@ -36,7 +36,7 @@ async function createUser(role = 'user') {
 }
 
 function cookieFor(user) {
-    const token = jwt.sign({ email: user.email }, config.auth.jwtSecret);
+    const token = jwt.sign({ sub: String(user._id), email: user.email, provider: 'local' }, config.auth.jwtSecret);
     return `${config.auth.cookieName}=${token}`;
 }
 
