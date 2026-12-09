@@ -49,8 +49,12 @@ export const config = {
         } satisfies Record<Currency, number>,
     },
 
-    /** Google sign-in (blank = the Google button is hidden). The client ID is public, so the server's GOOGLE_CLIENT_ID works too. */
-    googleClientId: read('GOOGLE_OAUTH_CLIENT_ID') || read('GOOGLE_CLIENT_ID') || '',
+    /**
+     * Google sign-in client ID. It is public (every browser sees it), so it lives in code and
+     * must match GOOGLE_CLIENT_ID on the API server. A stale GOOGLE_CLIENT_ID on the website
+     * host is deliberately ignored; GOOGLE_OAUTH_CLIENT_ID can still override this one.
+     */
+    googleClientId: read('GOOGLE_OAUTH_CLIENT_ID') || '95524988595-oe6if5dcrrd2qq4odje51sfjablhs8c2.apps.googleusercontent.com',
 
     query: {
         staleTimeMs: Number(read('QUERY_STALE_MS')) || 5 * 60_000,
