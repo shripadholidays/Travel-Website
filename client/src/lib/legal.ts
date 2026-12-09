@@ -1,6 +1,6 @@
 // Privacy policy and terms of service text, shared by the pages and the build-time prerender.
 
-export const LEGAL_UPDATED = 'January 2026';
+export const LEGAL_UPDATED = 'December 2026';
 
 export const PRIVACY_SECTIONS = [
     {
@@ -24,12 +24,16 @@ export const PRIVACY_SECTIONS = [
         body: "You may access, correct, or delete your personal information at any time by contacting us. You can also opt out of marketing communications via the unsubscribe link in any email.",
     },
     {
-        title: "6. Cookies",
+        title: "6. Signing In With Google",
+        body: "If you sign in with Google, we receive your name, email address and profile picture from Google. We use them only to create and sign in to your Plan Your Tours account. We do not get your Google password and do not access anything else in your Google account.",
+    },
+    {
+        title: "7. Cookies",
         body: "We use cookies to keep you signed in and to understand how our site is used. You can control cookies through your browser settings.",
     },
     {
-        title: "7. Contact",
-        body: "If you have questions about this Privacy Policy, please reach out via our Contact page.",
+        title: "8. Contact",
+        body: "Plan Your Tours is run by the Shripad Holidays team, E-58, Mahashakti Nagar, Ujjain, Madhya Pradesh, India. For privacy questions or to delete your account, email shripadholidays@gmail.com or call +91 98932 64726.",
     },
 ];
 
@@ -40,11 +44,11 @@ export const TERMS_SECTIONS = [
     },
     {
         title: "2. Bookings & Payments",
-        body: "All bookings are subject to availability and confirmation. Prices are shown in your selected currency and may change until a booking is confirmed. Payment is required to secure your reservation.",
+        body: "All bookings are subject to availability and confirmation. Prices are shown in your selected currency and may change until a booking is confirmed. Payment is required to secure your reservation, either online or as arranged with our team.",
     },
     {
         title: "3. Cancellations & Refunds",
-        body: "Cancellation terms vary by tour and are shown at the time of booking. Most tours offer free cancellation up to 24 hours before departure. Refunds are processed according to the applicable policy.",
+        body: "Cancellation charges depend on the package and how close the travel date is, because some hotels and transport are booked in advance. Tell us as soon as your plans change, and we will confirm the exact refund before anything is cancelled.",
     },
     {
         title: "4. User Responsibilities",
@@ -61,5 +65,9 @@ export const TERMS_SECTIONS = [
     {
         title: "7. Changes to Terms",
         body: "We may update these Terms from time to time. Continued use of the platform after changes constitutes acceptance of the revised Terms.",
+    },
+    {
+        title: "8. Contact",
+        body: "Plan Your Tours is run by the Shripad Holidays team, E-58, Mahashakti Nagar, Ujjain, Madhya Pradesh, India. Email shripadholidays@gmail.com, call +91 98932 64726 or WhatsApp +91 94068 41345.",
     },
 ];
