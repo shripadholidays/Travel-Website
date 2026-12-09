@@ -19,7 +19,7 @@ const ACTION: Record<ActivityEntry["action"], { verb: string; icon: typeof Plus;
 // Where an entry's item can be opened, when it still exists
 function linkFor(e: ActivityEntry) {
     if (e.action === "delete" || !e.resourceId) return null;
-    if (e.resource === "tour") return `/admin/tours/${e.resourceId}/edit`;
+    if (e.resource === "tour") return `/office-bsbk03k/tours/${e.resourceId}/edit`;
     if (e.resource === "booking") return `/bookings/${e.resourceId}`;
     return null;
 }

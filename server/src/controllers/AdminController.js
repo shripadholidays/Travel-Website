@@ -17,7 +17,7 @@ const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
 const config = require('../config');
 const { getCurrencyConfig, convert, round2 } = require('../services/currency');
-const { ROLES, ROLE_NAMES, STAFF_ROLES, PERMISSIONS: P, hasPermission, permissionsFor } = require('../config/permissions');
+const { ROLES, ROLE_NAMES, STAFF_ROLES, PERMISSIONS: P, hasPermission, permissionsFor, isOwner } = require('../config/permissions');
 
 const paging = (req, fallback = config.pagination.adminDefaultLimit) => pageFrom(req.query, fallback);
 const pageInfo = (total, { page, limit }) => ({ total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
@@ -138,6 +138,9 @@ exports.updateUser = async (req, res) => {
 
         const self = String(user._id) === String(req.user._id);
         if (role !== undefined && !ROLE_NAMES.includes(role)) return ResponseHandler.fail(res, 400, 'Unknown role.');
+        if (role !== undefined && role !== 'user' && !isOwner(user)) {
+            return ResponseHandler.fail(res, 403, 'Admin access is locked to the owner account. Other accounts can only be travellers.');
+        }
         if (self && role !== undefined && role !== user.role) return ResponseHandler.fail(res, 400, "You can't change your own role. Ask another administrator.");
         if (self && isSuspended) return ResponseHandler.fail(res, 400, "You can't suspend your own account.");
         if ((role !== undefined && role !== 'admin') || isSuspended) {

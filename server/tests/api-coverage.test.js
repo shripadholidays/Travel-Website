@@ -78,7 +78,10 @@ describe('API on the libSQL database', () => {
         });
 
         it('lets admins change roles and delete only accounts without bookings', async () => {
-            const res = await request(app).patch(`/api/v1/admin/users/${traveller._id}`).set('Cookie', cookieFor(admin)).send({ role: 'editor' });
+            // A traveller outside the owner list can never be given a staff role
+            expect((await request(app).patch(`/api/v1/admin/users/${traveller._id}`).set('Cookie', cookieFor(admin)).send({ role: 'editor' })).status).toBe(403);
+            const staff = await createUser('support');
+            const res = await request(app).patch(`/api/v1/admin/users/${staff._id}`).set('Cookie', cookieFor(admin)).send({ role: 'editor' });
             expect(res.body.data.user).toMatchObject({ role: 'editor', roleLabel: expect.any(String) });
             expect((await request(app).patch(`/api/v1/admin/users/${admin._id}`).set('Cookie', cookieFor(admin)).send({ role: 'user' })).status).toBe(400);
 

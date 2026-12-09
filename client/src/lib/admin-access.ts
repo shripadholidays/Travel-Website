@@ -43,27 +43,27 @@ export const roleLabel = (user: Pick<User, "role" | "roleLabel"> | null | undefi
 
 // Which permission opens each admin page (longest match wins, so /admin/tours/new uses /admin/tours)
 const PATH_PERMISSIONS: [string, Permission[]][] = [
-    ["/admin/dashboard", ["dashboard.view"]],
-    ["/admin/tours", ["catalog.manage"]],
-    ["/admin/destinations", ["catalog.manage"]],
-    ["/admin/collections", ["catalog.manage"]],
-    ["/admin/homepage", ["content.manage"]],
-    ["/admin/about", ["content.manage"]],
-    ["/admin/faq", ["content.manage"]],
-    ["/admin/content", ["content.manage"]],
-    ["/admin/bookings", ["bookings.manage"]],
-    ["/admin/custom-trips", ["bookings.manage", "catalog.manage"]],
-    ["/admin/travel-orders", ["bookings.manage"]],
-    ["/admin/payments", ["finance.view"]],
-    ["/admin/coupons", ["marketing.manage"]],
-    ["/admin/subscribers", ["marketing.manage"]],
-    ["/admin/reviews", ["community.manage"]],
-    ["/admin/inquiries", ["community.manage"]],
-    ["/admin/blog", ["articles.review"]],
-    ["/admin/write-article", ["articles.review"]],
-    ["/admin/users", ["users.manage"]],
-    ["/admin/settings", ["settings.manage"]],
-    ["/admin/activity", ["activity.view"]],
+    ["/office-bsbk03k/dashboard", ["dashboard.view"]],
+    ["/office-bsbk03k/tours", ["catalog.manage"]],
+    ["/office-bsbk03k/destinations", ["catalog.manage"]],
+    ["/office-bsbk03k/collections", ["catalog.manage"]],
+    ["/office-bsbk03k/homepage", ["content.manage"]],
+    ["/office-bsbk03k/about", ["content.manage"]],
+    ["/office-bsbk03k/faq", ["content.manage"]],
+    ["/office-bsbk03k/content", ["content.manage"]],
+    ["/office-bsbk03k/bookings", ["bookings.manage"]],
+    ["/office-bsbk03k/custom-trips", ["bookings.manage", "catalog.manage"]],
+    ["/office-bsbk03k/travel-orders", ["bookings.manage"]],
+    ["/office-bsbk03k/payments", ["finance.view"]],
+    ["/office-bsbk03k/coupons", ["marketing.manage"]],
+    ["/office-bsbk03k/subscribers", ["marketing.manage"]],
+    ["/office-bsbk03k/reviews", ["community.manage"]],
+    ["/office-bsbk03k/inquiries", ["community.manage"]],
+    ["/office-bsbk03k/blog", ["articles.review"]],
+    ["/office-bsbk03k/write-article", ["articles.review"]],
+    ["/office-bsbk03k/users", ["users.manage"]],
+    ["/office-bsbk03k/settings", ["settings.manage"]],
+    ["/office-bsbk03k/activity", ["activity.view"]],
 ];
 
 export function canOpenAdminPath(user: Who, path: string) {
@@ -76,7 +76,7 @@ export function canOpenAdminPath(user: Who, path: string) {
 
 /** Where a staff member lands in the admin area. */
 export function adminHome(user: Who) {
-    if (hasPermission(user, "dashboard.view")) return "/admin/dashboard";
+    if (hasPermission(user, "dashboard.view")) return "/office-bsbk03k/dashboard";
     const first = PATH_PERMISSIONS.find(([path]) => canOpenAdminPath(user, path));
     return first ? first[0] : "/dashboard";
 }

@@ -31,50 +31,50 @@ const NAV: NavGroup[] = [
     {
         group: 'Overview',
         items: [
-            { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+            { label: 'Dashboard', path: '/office-bsbk03k/dashboard', icon: LayoutDashboard },
         ],
     },
     {
         group: 'Catalog',
         items: [
-            { label: 'Tours', path: '/admin/tours', icon: Map, badge: 'draftTours' },
-            { label: 'Destinations', path: '/admin/destinations', icon: Globe },
-            { label: 'Collections', path: '/admin/collections', icon: Layers },
+            { label: 'Tours', path: '/office-bsbk03k/tours', icon: Map, badge: 'draftTours' },
+            { label: 'Destinations', path: '/office-bsbk03k/destinations', icon: Globe },
+            { label: 'Collections', path: '/office-bsbk03k/collections', icon: Layers },
         ],
     },
     {
         group: 'Website content',
         items: [
-            { label: 'Homepage', path: '/admin/homepage', icon: Home },
-            { label: 'About Page', path: '/admin/about', icon: Info },
-            { label: 'FAQ', path: '/admin/faq', icon: HelpCircle },
-            { label: 'Blog & Articles', path: '/admin/blog', icon: FileText, badge: 'pendingArticles' },
+            { label: 'Homepage', path: '/office-bsbk03k/homepage', icon: Home },
+            { label: 'About Page', path: '/office-bsbk03k/about', icon: Info },
+            { label: 'FAQ', path: '/office-bsbk03k/faq', icon: HelpCircle },
+            { label: 'Blog & Articles', path: '/office-bsbk03k/blog', icon: FileText, badge: 'pendingArticles' },
         ],
     },
     {
         group: 'Sales',
         items: [
-            { label: 'Bookings', path: '/admin/bookings', icon: Calendar, badge: 'pendingBookings' },
-            { label: 'Custom Trips', path: '/admin/custom-trips', icon: Route, badge: 'newCustomTrips' },
-            { label: 'Flight & Hotel Orders', path: '/admin/travel-orders', icon: Plane },
-            { label: 'Payments', path: '/admin/payments', icon: CreditCard },
-            { label: 'Coupons', path: '/admin/coupons', icon: Tag },
+            { label: 'Bookings', path: '/office-bsbk03k/bookings', icon: Calendar, badge: 'pendingBookings' },
+            { label: 'Custom Trips', path: '/office-bsbk03k/custom-trips', icon: Route, badge: 'newCustomTrips' },
+            { label: 'Flight & Hotel Orders', path: '/office-bsbk03k/travel-orders', icon: Plane },
+            { label: 'Payments', path: '/office-bsbk03k/payments', icon: CreditCard },
+            { label: 'Coupons', path: '/office-bsbk03k/coupons', icon: Tag },
         ],
     },
     {
         group: 'Customers',
         items: [
-            { label: 'Inquiries', path: '/admin/inquiries', icon: MessageSquare, badge: 'newInquiries' },
-            { label: 'Reviews', path: '/admin/reviews', icon: Star },
-            { label: 'Subscribers', path: '/admin/subscribers', icon: Mail },
+            { label: 'Inquiries', path: '/office-bsbk03k/inquiries', icon: MessageSquare, badge: 'newInquiries' },
+            { label: 'Reviews', path: '/office-bsbk03k/reviews', icon: Star },
+            { label: 'Subscribers', path: '/office-bsbk03k/subscribers', icon: Mail },
         ],
     },
     {
         group: 'Team & system',
         items: [
-            { label: 'Users & Roles', path: '/admin/users', icon: Users },
-            { label: 'Activity Log', path: '/admin/activity', icon: History },
-            { label: 'Settings', path: '/admin/settings', icon: Settings },
+            { label: 'Users & Roles', path: '/office-bsbk03k/users', icon: Users },
+            { label: 'Activity Log', path: '/office-bsbk03k/activity', icon: History },
+            { label: 'Settings', path: '/office-bsbk03k/settings', icon: Settings },
         ],
     },
 ];
@@ -120,7 +120,7 @@ export const AdminLayout = () => {
                                 {items.map((item) => {
                                     const Icon = item.icon;
                                     const isActive = location.pathname === item.path ||
-                                        (item.path !== '/admin/dashboard' && location.pathname.startsWith(item.path));
+                                        (item.path !== '/office-bsbk03k/dashboard' && location.pathname.startsWith(item.path));
                                     const count = item.badge ? stats?.attention?.[item.badge] ?? 0 : 0;
                                     return (
                                         <Link
@@ -197,7 +197,7 @@ export const AdminLayout = () => {
 
     // Tab title from the section being worked on ("Bookings · Admin | Plan Your Tours")
     const path = location.pathname;
-    const section = path.startsWith('/admin/tours/')
+    const section = path.startsWith('/office-bsbk03k/tours/')
         ? (path.endsWith('/new') ? 'New Tour' : 'Tour Editor')
         : path.includes('write-article') ? 'Write Article'
             : ALL_ITEMS.find((item) => path.startsWith(item.path))?.label ?? 'Admin';

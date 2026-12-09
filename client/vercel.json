@@ -11,8 +11,8 @@
     { "source": "/hotels/:id", "destination": "/spa.html" },
     { "source": "/(reset-password|verify-email|bookings)/:token", "destination": "/spa.html" },
     { "source": "/checkout/:path*", "destination": "/spa.html" },
-    { "source": "/admin", "destination": "/spa.html" },
-    { "source": "/admin/:path*", "destination": "/spa.html" }
+    { "source": "/office-bsbk03k", "destination": "/spa.html" },
+    { "source": "/office-bsbk03k/:path*", "destination": "/spa.html" }
   ],
   "headers": [
     {

@@ -29,7 +29,7 @@ async function createUser(role = 'user') {
     counter += 1;
     return User.insert({
         displayName: `Test ${role} ${counter}`,
-        email: `test-${role}-${counter}-${Date.now()}@example.com`,
+        email: `test-${role}-${counter}-${Date.now()}@${role === 'user' ? 'example.com' : 'owner.test'}`,
         authProvider: 'local',
         role,
     });

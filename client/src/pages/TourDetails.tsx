@@ -82,7 +82,7 @@ export const TourDetails = () => {
                 <div className="sticky top-0 z-40 bg-amber-100 border-b border-amber-300 text-amber-900 text-sm" role="status">
                     <Container className="flex flex-wrap items-center justify-between gap-2 py-2">
                         <span><strong>Staff preview.</strong> This tour is {tour.status === 'draft' ? 'a draft' : 'hidden'}, so travellers can't see or book it.</span>
-                        <Link to={`/admin/tours/${tour._id}/edit`} className="font-semibold underline">Edit tour</Link>
+                        <Link to={`/office-bsbk03k/tours/${tour._id}/edit`} className="font-semibold underline">Edit tour</Link>
                     </Container>
                 </div>
             )}

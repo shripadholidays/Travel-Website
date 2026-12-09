@@ -113,7 +113,7 @@ export const AdminBlog = () => {
                     <p className="text-muted-foreground">Review articles from travellers and manage your own.</p>
                 </div>
                 <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2">
-                    <Link to="/admin/write-article"><PenTool className="w-4 h-4" /> Write New Article</Link>
+                    <Link to="/office-bsbk03k/write-article"><PenTool className="w-4 h-4" /> Write New Article</Link>
                 </Button>
             </div>
 
@@ -206,7 +206,7 @@ export const AdminBlog = () => {
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent align="end">
                                                             <DropdownMenuItem asChild><Link to={`/blog/${post.slug}`}>Read</Link></DropdownMenuItem>
-                                                            <DropdownMenuItem asChild><Link to={`/admin/write-article?edit=${post.slug}`}>Edit</Link></DropdownMenuItem>
+                                                            <DropdownMenuItem asChild><Link to={`/office-bsbk03k/write-article?edit=${post.slug}`}>Edit</Link></DropdownMenuItem>
                                                             {post.status === "published" && (
                                                                 <DropdownMenuItem onClick={() => setStatus(post, "draft")}>Unpublish</DropdownMenuItem>
                                                             )}

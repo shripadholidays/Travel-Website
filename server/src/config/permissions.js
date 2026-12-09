@@ -55,8 +55,20 @@ const ROLES = {
 const ROLE_NAMES = Object.keys(ROLES);
 const STAFF_ROLES = ROLE_NAMES.filter((r) => r !== 'user');
 
-const permissionsFor = (role) => ROLES[role]?.permissions ?? [];
-const hasPermission = (user, permission) => !!user && permissionsFor(user.role).includes(permission);
-const isStaff = (user) => !!user && STAFF_ROLES.includes(user.role);
+// Only these accounts may ever use the admin area. Anyone else is treated as a
+// traveller, whatever role the database says, so a changed or copied role can't open it.
+// ADMIN_EMAILS (comma separated) can replace the list on the host; an entry like
+// "@example.test" allows a whole domain (used only by the automated tests).
+const OWNER_EMAILS = (process.env.ADMIN_EMAILS || 'shripadholidays@gmail.com')
+    .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const isOwner = (user) => {
+    const email = String(user?.email || '').toLowerCase();
+    return !!email && OWNER_EMAILS.some((o) => (o.startsWith('@') ? email.endsWith(o) : email === o));
+};
+const roleOf = (user) => (!user ? undefined : (user.role !== 'user' && !isOwner(user) ? 'user' : user.role));
 
-module.exports = { PERMISSIONS, ROLES, ROLE_NAMES, STAFF_ROLES, permissionsFor, hasPermission, isStaff };
+const permissionsFor = (role) => ROLES[role]?.permissions ?? [];
+const hasPermission = (user, permission) => !!user && permissionsFor(roleOf(user)).includes(permission);
+const isStaff = (user) => !!user && STAFF_ROLES.includes(roleOf(user));
+
+module.exports = { PERMISSIONS, ROLES, ROLE_NAMES, STAFF_ROLES, OWNER_EMAILS, isOwner, roleOf, permissionsFor, hasPermission, isStaff };

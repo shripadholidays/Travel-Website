@@ -404,7 +404,6 @@ async function main() {
         'User-agent: *',
         'Allow: /',
         '# Accounts, checkout and staff areas',
-        'Disallow: /admin',
         'Disallow: /dashboard',
         'Disallow: /book',
         'Disallow: /bookings/',

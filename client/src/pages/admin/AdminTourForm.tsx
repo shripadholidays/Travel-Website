@@ -277,7 +277,7 @@ export const AdminTourForm = () => {
                 setSaved(JSON.stringify(data));
                 toast.success(target.status === 'active' ? 'Tour created and live.' : 'Draft saved. Publish it when it is ready.', { id: toastId });
                 leaveGuard.allowLeave();
-                navigate(`/admin/tours/${res.tour._id}/edit`, { replace: true });
+                navigate(`/office-bsbk03k/tours/${res.tour._id}/edit`, { replace: true });
             }
         } catch (err) {
             toast.error((err as Error).message || 'Could not save the tour', { id: toastId, duration: 8000 });
@@ -315,7 +315,7 @@ export const AdminTourForm = () => {
             const res = await duplicateTour.mutateAsync(id!);
             toast.success('Draft copy created.');
             leaveGuard.allowLeave();
-            navigate(`/admin/tours/${res.tour._id}/edit`);
+            navigate(`/office-bsbk03k/tours/${res.tour._id}/edit`);
         } catch (err) {
             toast.error((err as Error).message || 'Could not duplicate the tour');
         }
@@ -342,7 +342,7 @@ export const AdminTourForm = () => {
             <div className="rounded-2xl border bg-white p-10 text-center">
                 <p className="font-semibold text-brand-blue">This tour could not be found.</p>
                 <p className="text-sm text-muted-foreground mt-1">It may have been deleted.</p>
-                <Button asChild variant="outline" className="mt-4"><Link to="/admin/tours">Back to tours</Link></Button>
+                <Button asChild variant="outline" className="mt-4"><Link to="/office-bsbk03k/tours">Back to tours</Link></Button>
             </div>
         );
     }
@@ -373,7 +373,7 @@ export const AdminTourForm = () => {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3 min-w-0">
                     <Button variant="ghost" size="icon" asChild className="shrink-0 mt-0.5">
-                        <Link to="/admin/tours" aria-label="Back to all tours"><ArrowLeft className="w-5 h-5" /></Link>
+                        <Link to="/office-bsbk03k/tours" aria-label="Back to all tours"><ArrowLeft className="w-5 h-5" /></Link>
                     </Button>
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

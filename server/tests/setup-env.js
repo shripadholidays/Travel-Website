@@ -14,3 +14,5 @@ process.env.HOTEL_PROVIDER = 'mock';
 process.env.LOG_LEVEL = process.env.LOG_LEVEL || 'error';
 // Tests change data straight through the models, so the landing page cache is off unless a test turns it on
 process.env.PUBLIC_CACHE_TTL_MS = '0';
+// Staff accounts made by the tests live on this domain (see helpers.createUser)
+process.env.ADMIN_EMAILS = '@owner.test';

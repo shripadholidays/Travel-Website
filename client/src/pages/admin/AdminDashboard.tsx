@@ -21,19 +21,19 @@ export const AdminDashboard = () => {
 
     // Only the numbers this role works with
     const statCards = [
-        can("finance.view") && { label: `Revenue (${stats?.revenueCurrency ?? "base currency"})`, value: stats?.totalRevenue !== undefined ? money(stats.totalRevenue, stats.revenueCurrency) : "-", icon: DollarSign, to: "/admin/payments" },
-        can("bookings.manage") && { label: "Bookings", value: stats?.totalBookings?.toString() ?? "-", icon: Calendar, to: "/admin/bookings" },
-        { label: "Live tours", value: stats?.totalTours?.toString() ?? "-", icon: Map, to: can("catalog.manage") ? "/admin/tours?status=active" : undefined },
-        stats?.totalUsers !== undefined && { label: "Registered users", value: stats.totalUsers.toString(), icon: Users, to: can("users.manage") ? "/admin/users" : undefined },
-        stats?.totalReviews !== undefined && { label: "Reviews", value: stats.totalReviews.toString(), icon: MessageSquare, to: "/admin/reviews" },
+        can("finance.view") && { label: `Revenue (${stats?.revenueCurrency ?? "base currency"})`, value: stats?.totalRevenue !== undefined ? money(stats.totalRevenue, stats.revenueCurrency) : "-", icon: DollarSign, to: "/office-bsbk03k/payments" },
+        can("bookings.manage") && { label: "Bookings", value: stats?.totalBookings?.toString() ?? "-", icon: Calendar, to: "/office-bsbk03k/bookings" },
+        { label: "Live tours", value: stats?.totalTours?.toString() ?? "-", icon: Map, to: can("catalog.manage") ? "/office-bsbk03k/tours?status=active" : undefined },
+        stats?.totalUsers !== undefined && { label: "Registered users", value: stats.totalUsers.toString(), icon: Users, to: can("users.manage") ? "/office-bsbk03k/users" : undefined },
+        stats?.totalReviews !== undefined && { label: "Reviews", value: stats.totalReviews.toString(), icon: MessageSquare, to: "/office-bsbk03k/reviews" },
     ].filter(Boolean).slice(0, 4) as { label: string; value: string; icon: typeof Map; to?: string }[];
 
     const a = stats?.attention ?? {};
     const todo = [
-        { count: a.pendingArticles, label: a.pendingArticles === 1 ? "article to review" : "articles to review", to: "/admin/blog", icon: FileText },
-        { count: a.newInquiries, label: a.newInquiries === 1 ? "new message" : "new messages", to: "/admin/inquiries?status=new", icon: MessageSquare },
-        { count: a.pendingBookings, label: a.pendingBookings === 1 ? "booking awaiting payment" : "bookings awaiting payment", to: "/admin/bookings?status=pending", icon: Clock },
-        { count: a.draftTours, label: a.draftTours === 1 ? "tour not live yet" : "tours not live yet", to: "/admin/tours?status=draft", icon: PencilRuler },
+        { count: a.pendingArticles, label: a.pendingArticles === 1 ? "article to review" : "articles to review", to: "/office-bsbk03k/blog", icon: FileText },
+        { count: a.newInquiries, label: a.newInquiries === 1 ? "new message" : "new messages", to: "/office-bsbk03k/inquiries?status=new", icon: MessageSquare },
+        { count: a.pendingBookings, label: a.pendingBookings === 1 ? "booking awaiting payment" : "bookings awaiting payment", to: "/office-bsbk03k/bookings?status=pending", icon: Clock },
+        { count: a.draftTours, label: a.draftTours === 1 ? "tour not live yet" : "tours not live yet", to: "/office-bsbk03k/tours?status=draft", icon: PencilRuler },
     ].filter((t) => (t.count ?? 0) > 0);
 
     const health = stats?.catalogHealth;
@@ -52,7 +52,7 @@ export const AdminDashboard = () => {
                 title={firstName ? `Welcome back, ${firstName}` : "Dashboard"}
                 description={<>Signed in as <span className="font-medium text-slate-700">{roleLabel(user)}</span>. Here's what needs doing.</>}
                 actions={can("catalog.manage") && (
-                    <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2"><Link to="/admin/tours/new"><Plus className="w-4 h-4" /> Add tour</Link></Button>
+                    <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2"><Link to="/office-bsbk03k/tours/new"><Plus className="w-4 h-4" /> Add tour</Link></Button>
                 )}
             />
 
@@ -111,7 +111,7 @@ export const AdminDashboard = () => {
                     </CardHeader>
                     <CardContent className="grid gap-3 sm:grid-cols-3">
                         {healthItems.map(({ count, label, icon: Icon }) => (
-                            <Link key={label} to="/admin/tours?status=active" className="flex items-center gap-3 rounded-xl border border-slate-100 p-4 hover:border-brand-orange/40 transition-colors">
+                            <Link key={label} to="/office-bsbk03k/tours?status=active" className="flex items-center gap-3 rounded-xl border border-slate-100 p-4 hover:border-brand-orange/40 transition-colors">
                                 <Icon className="w-5 h-5 text-amber-600 shrink-0" />
                                 <span className="text-sm"><span className="font-bold text-brand-blue mr-1 tabular-nums">{count}</span>{label}</span>
                             </Link>
@@ -134,7 +134,7 @@ export const AdminDashboard = () => {
                                 ) : (
                                     <div className="space-y-4 py-2">
                                         {data.map((item) => (
-                                            <Link key={item._id} to={`/admin/bookings?status=${item._id}`} className="flex items-center gap-3 group">
+                                            <Link key={item._id} to={`/office-bsbk03k/bookings?status=${item._id}`} className="flex items-center gap-3 group">
                                                 <span className="w-24 text-sm capitalize text-muted-foreground shrink-0 group-hover:text-brand-blue">{item._id}</span>
                                                 <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden">
                                                     <div className={cn("h-full rounded-full", colors[item._id] || "bg-brand-orange")} style={{ width: `${(item.count / max) * 100}%` }} />
@@ -150,7 +150,7 @@ export const AdminDashboard = () => {
                     <Card className="lg:col-span-3">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0">
                             <CardTitle>Recent bookings</CardTitle>
-                            <Link to="/admin/bookings" className="text-sm font-medium text-brand-orange hover:underline">View all</Link>
+                            <Link to="/office-bsbk03k/bookings" className="text-sm font-medium text-brand-orange hover:underline">View all</Link>
                         </CardHeader>
                         <CardContent>
                             {isLoading ? (

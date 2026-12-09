@@ -4,6 +4,7 @@ const User = require('../models/User');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
 const config = require('../config');
+const { roleOf } = require('../config/permissions');
 
 const client = new OAuth2Client(config.google.clientId);
 const JWT_SECRET = config.auth.jwtSecret;
@@ -20,6 +21,7 @@ module.exports = async function isLoggedIn(req, res, next) {
             const user = await User.findByEmail(decoded.email);
             if (!user) return ResponseHandler.fail(res, 401, 'Unauthorized: User not found');
             if (user.isSuspended) return ResponseHandler.fail(res, 403, SUSPENDED);
+            user.role = roleOf(user); // only the owner account keeps a staff role
             req.user = user;
             return next();
         }
@@ -41,6 +43,7 @@ module.exports = async function isLoggedIn(req, res, next) {
         if (!user) return ResponseHandler.fail(res, 401, 'Unauthorized: User not found');
         if (user.isSuspended) return ResponseHandler.fail(res, 403, SUSPENDED);
 
+        user.role = roleOf(user); // only the owner account keeps a staff role
         req.user = user;
         return next();
     } catch (err) {

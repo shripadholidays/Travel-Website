@@ -185,7 +185,7 @@ export const AdminDestinations = () => {
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuItem onClick={() => openEdit(dest)}><Pencil className="w-4 h-4 mr-2" /> Edit</DropdownMenuItem>
                                                     <DropdownMenuItem asChild><a href={`/destinations/${dest.slug}`} target="_blank" rel="noopener noreferrer"><Eye className="w-4 h-4 mr-2" /> {dest.isActive ? "View on site" : "Preview"}</a></DropdownMenuItem>
-                                                    <DropdownMenuItem asChild><Link to={`/admin/tours?q=${encodeURIComponent(dest.name)}`}><MapPin className="w-4 h-4 mr-2" /> See its tours</Link></DropdownMenuItem>
+                                                    <DropdownMenuItem asChild><Link to={`/office-bsbk03k/tours?q=${encodeURIComponent(dest.name)}`}><MapPin className="w-4 h-4 mr-2" /> See its tours</Link></DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem className="text-red-600 focus:text-red-600" onClick={() => setDeleteTarget(dest)}><Trash2 className="w-4 h-4 mr-2" /> Delete</DropdownMenuItem>
                                                 </DropdownMenuContent>

@@ -123,7 +123,7 @@ export const AdminTours = () => {
         try {
             const res = await duplicateTour.mutateAsync(tour._id);
             toast.success("Draft copy created. Edit it before publishing.", { id: toastId });
-            navigate(`/admin/tours/${res.tour._id}/edit`);
+            navigate(`/office-bsbk03k/tours/${res.tour._id}/edit`);
         } catch (err) {
             toast.error((err as Error).message || "Could not duplicate the tour", { id: toastId });
         }
@@ -156,7 +156,7 @@ export const AdminTours = () => {
                         <Upload className="w-4 h-4" /> Import
                     </Button>
                     <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2">
-                        <Link to="/admin/tours/new"><Plus className="w-4 h-4" /> Add tour</Link>
+                        <Link to="/office-bsbk03k/tours/new"><Plus className="w-4 h-4" /> Add tour</Link>
                     </Button>
                 </>}
             />
@@ -219,7 +219,7 @@ export const AdminTours = () => {
                             } />
                         ) : (
                             <EmptyState icon={Map} title="No tours yet" description="Add your first package, or import a list from a spreadsheet." action={
-                                <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2"><Link to="/admin/tours/new"><Plus className="w-4 h-4" /> Add tour</Link></Button>
+                                <Button asChild className="bg-brand-orange hover:bg-brand-orange/90 gap-2"><Link to="/office-bsbk03k/tours/new"><Plus className="w-4 h-4" /> Add tour</Link></Button>
                             } />
                         )
                     ) : (
@@ -256,7 +256,7 @@ export const AdminTours = () => {
                                                             <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center shrink-0"><Map className="w-4 h-4 text-slate-400" /></div>
                                                         )}
                                                         <div className="min-w-0">
-                                                            <Link to={`/admin/tours/${tour._id}/edit`} className="font-semibold text-slate-800 hover:text-brand-orange line-clamp-1">
+                                                            <Link to={`/office-bsbk03k/tours/${tour._id}/edit`} className="font-semibold text-slate-800 hover:text-brand-orange line-clamp-1">
                                                                 {tour.title}
                                                             </Link>
                                                             <p className="text-xs text-muted-foreground truncate">
@@ -301,7 +301,7 @@ export const AdminTours = () => {
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent align="end" className="w-52">
                                                             <DropdownMenuItem asChild>
-                                                                <Link to={`/admin/tours/${tour._id}/edit`}><Pencil className="w-4 h-4 mr-2" /> Edit</Link>
+                                                                <Link to={`/office-bsbk03k/tours/${tour._id}/edit`}><Pencil className="w-4 h-4 mr-2" /> Edit</Link>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem asChild>
                                                                 <a href={`/tour/${tour._id}`} target="_blank" rel="noopener noreferrer">

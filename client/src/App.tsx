@@ -141,12 +141,10 @@ const router = createBrowserRouter([
                 ],
             },
 
-            // /admin/login is not a real page — redirect to /login
-            { path: "/admin/login", element: <Navigate to="/login" replace /> },
-
-            // Admin Routes
+            // Admin area. Its address is kept private on purpose; the server only
+            // lets the owner account in (server/src/config/permissions.js).
             {
-                path: "/admin",
+                path: "/office-bsbk03k",
                 element: <ProtectedAdminRoute />,
                 children: [
                     {

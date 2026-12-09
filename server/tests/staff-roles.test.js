@@ -250,3 +250,21 @@ describe('destinations and coupons', () => {
 afterEach(async () => {
     await User.setWhere({ isSuspended: false });
 });
+
+describe('admin lock', () => {
+    it('treats a staff role on any account other than the owner as a traveller', async () => {
+        const outsider = await User.insert({ displayName: 'Outsider', email: 'someone@example.com', authProvider: 'local', role: 'admin' });
+        await request(app).get('/api/v1/admin/stats').set('Cookie', cookieFor(outsider)).expect(403);
+        await request(app).get('/api/v1/admin/users').set('Cookie', cookieFor(outsider)).expect(403);
+        const me = await request(app).get('/api/v1/auth/me').set('Cookie', cookieFor(outsider));
+        if (me.status === 200) expect(JSON.stringify(me.body)).not.toContain('settings.manage');
+    });
+
+    it('will not give staff access to an account outside the owner list', async () => {
+        const owner = await createUser('admin');
+        const traveller = await createUser('user');
+        const res = await request(app).patch(`/api/v1/admin/users/${traveller._id}`).set('Cookie', cookieFor(owner)).send({ role: 'manager' });
+        expect(res.status).toBe(403);
+        expect((await User.findById(traveller._id)).role).toBe('user');
+    });
+});
