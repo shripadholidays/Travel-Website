@@ -3,16 +3,16 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/tour/:id", "destination": "/spa.html" },
-    { "source": "/destinations/:slug", "destination": "/spa.html" },
-    { "source": "/collections/:slug", "destination": "/spa.html" },
-    { "source": "/blog/:slug", "destination": "/spa.html" },
-    { "source": "/(flights|hotels|login|register|forgot-password|dashboard|book|write-article)", "destination": "/spa.html" },
-    { "source": "/hotels/:id", "destination": "/spa.html" },
-    { "source": "/(reset-password|verify-email|bookings)/:token", "destination": "/spa.html" },
-    { "source": "/checkout/:path*", "destination": "/spa.html" },
-    { "source": "/office-bsbk03k", "destination": "/spa.html" },
-    { "source": "/office-bsbk03k/:path*", "destination": "/spa.html" }
+    { "source": "/tour/:id", "destination": "/spa" },
+    { "source": "/destinations/:slug", "destination": "/spa" },
+    { "source": "/collections/:slug", "destination": "/spa" },
+    { "source": "/blog/:slug", "destination": "/spa" },
+    { "source": "/(flights|hotels|login|register|forgot-password|dashboard|book|write-article)", "destination": "/spa" },
+    { "source": "/hotels/:id", "destination": "/spa" },
+    { "source": "/(reset-password|verify-email|bookings)/:token", "destination": "/spa" },
+    { "source": "/checkout/:path*", "destination": "/spa" },
+    { "source": "/office-bsbk03k", "destination": "/spa" },
+    { "source": "/office-bsbk03k/:path*", "destination": "/spa" }
   ],
   "headers": [
     {
