@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Upload, Link, X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Upload, Link, X, Loader2, Maximize2, Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ImageViewer } from '@/components/admin/ImageViewer';
 import { useUploadFile } from '@/hooks/use-upload';
 import { toast } from 'sonner';
 
@@ -16,9 +17,12 @@ export function ImagePicker({ value, onChange, label = 'Image', className }: Ima
     const [urlInput, setUrlInput] = useState(value || '');
     const fileRef = useRef<HTMLInputElement>(null);
     const upload = useUploadFile();
+    const [viewing, setViewing] = useState(false);
+    const [broken, setBroken] = useState(false);
+    const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
     // Follow the saved value (a tour loading, or a list item moving into this slot)
-    useEffect(() => setUrlInput(value || ''), [value]);
+    useEffect(() => { setUrlInput(value || ''); setBroken(false); setSize(null); }, [value]);
 
     const handleUrlApply = () => {
         const url = urlInput.trim();
@@ -115,19 +119,57 @@ export function ImagePicker({ value, onChange, label = 'Image', className }: Ima
                 </div>
             )}
 
-            {/* Preview */}
-            {value && (
-                <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-100 bg-slate-50">
-                    <img src={value} alt="Preview" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                    <button
-                        type="button"
-                        onClick={handleClear}
-                        aria-label="Remove image"
-                        className="absolute top-2 right-2 w-6 h-6 bg-black/50 hover:bg-red-500 text-white rounded-full flex items-center justify-center transition-colors"
-                    >
-                        <X className="w-3 h-3" />
-                    </button>
+            {/* Full image (never cropped) and how the site crops it */}
+            {value && !broken && (
+                <div className="space-y-2">
+                    <div className="relative w-full rounded-xl overflow-hidden border border-slate-100 bg-slate-100">
+                        <button type="button" onClick={() => setViewing(true)} aria-label="View full size" className="block w-full cursor-zoom-in">
+                            <img
+                                src={value}
+                                alt="Full image"
+                                className="mx-auto max-h-64 w-auto max-w-full object-contain"
+                                onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+                                onError={() => setBroken(true)}
+                            />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleClear}
+                            aria-label="Remove image"
+                            className="absolute top-2 right-2 w-6 h-6 bg-black/50 hover:bg-red-500 text-white rounded-full flex items-center justify-center transition-colors"
+                        >
+                            <X className="w-3 h-3" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewing(true)}
+                            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/55 px-2 py-1 text-xs font-medium text-white hover:bg-black/70"
+                        >
+                            <Maximize2 className="w-3 h-3" /> Full size
+                        </button>
+                    </div>
+                    <div className="flex items-end gap-3">
+                        <div className="w-28 shrink-0">
+                            <div className="aspect-[4/3] rounded-lg overflow-hidden border border-slate-100 bg-slate-100">
+                                <img src={value} alt="" className="w-full h-full object-cover" />
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-500">As a card</p>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <div className="aspect-[16/6] rounded-lg overflow-hidden border border-slate-100 bg-slate-100">
+                                <img src={value} alt="" className="w-full h-full object-cover" />
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-500">
+                                As a banner{size ? ` · original ${size.w} × ${size.h} px` : ''}
+                            </p>
+                        </div>
+                    </div>
+                    {viewing && <ImageViewer src={value} title={label} open={viewing} onOpenChange={setViewing} />}
                 </div>
+            )}
+
+            {value && broken && (
+                <p className="text-xs text-red-600">This image could not be loaded. Check the address or upload it again.</p>
             )}
 
             {!value && (

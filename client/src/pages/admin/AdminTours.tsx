@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TourImportDialog } from "@/components/admin/TourImportDialog";
 import { EmptyState, PageHeader, SearchField, StatusPill, StatusTabs, TableFooter, timeAgo } from "@/components/admin/AdminUI";
+import { ImageThumb } from '@/components/admin/ImageViewer';
 import {
     useAdminTours, useDeleteTour, useDuplicateTour, useBulkTourAction, useUpdateTour, type BulkTourAction,
 } from "@/hooks/use-tours";
@@ -251,7 +252,7 @@ export const AdminTours = () => {
                                                 <TableCell>
                                                     <div className="flex items-center gap-3 min-w-0">
                                                         {tour.imageURL || tour.images?.[0] ? (
-                                                            <img src={tour.imageURL || tour.images?.[0]} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0 bg-slate-100" />
+                                                            <ImageThumb src={(tour.imageURL || tour.images?.[0]) as string} title={tour.title} className="w-11 h-11 rounded-lg" />
                                                         ) : (
                                                             <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center shrink-0"><Map className="w-4 h-4 text-slate-400" /></div>
                                                         )}

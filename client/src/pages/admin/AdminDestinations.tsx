@@ -17,6 +17,7 @@ import { ImagePicker } from "@/components/ui/ImagePicker";
 import { ListEditor } from "@/components/ui/ListEditor";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, PageHeader, SearchField, StatusPill, StatusTabs } from "@/components/admin/AdminUI";
+import { ImageThumb } from '@/components/admin/ImageViewer';
 import { useAdminDestinations, useCreateDestination, useUpdateDestination, useDeleteDestination } from "@/hooks/use-destinations";
 import type { Destination } from "@/types";
 
@@ -160,15 +161,17 @@ export const AdminDestinations = () => {
                                 {destinations.map((dest) => (
                                     <TableRow key={dest._id}>
                                         <TableCell>
-                                            <button type="button" onClick={() => openEdit(dest)} className="flex items-center gap-3 text-left min-w-0">
-                                                <div className="w-11 h-11 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                                                    {dest.coverImage && <img src={dest.coverImage} alt="" className="object-cover w-full h-full" />}
-                                                </div>
+                                            <div className="flex items-center gap-3 min-w-0">
+                                            {dest.coverImage
+                                                ? <ImageThumb src={dest.coverImage} title={dest.name} className="w-11 h-11 rounded-lg" />
+                                                : <div className="w-11 h-11 rounded-lg bg-slate-100 shrink-0" />}
+                                            <button type="button" onClick={() => openEdit(dest)} className="text-left min-w-0">
                                                 <div className="min-w-0">
                                                     <p className="font-semibold hover:text-brand-orange truncate">{dest.name}</p>
                                                     <p className="text-xs text-muted-foreground truncate">{dest.country}</p>
                                                 </div>
                                             </button>
+                                            </div>
                                         </TableCell>
                                         <TableCell className="hidden md:table-cell">
                                             <span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="w-3.5 h-3.5" />{dest.continent}</span>

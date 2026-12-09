@@ -16,6 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminCollections, useCreateCollection, useUpdateCollection, useDeleteCollection } from '@/hooks/use-collections';
 import { useAdminTours } from '@/hooks/use-tours';
 import { EmptyState, PageHeader, SearchField, StatusPill } from '@/components/admin/AdminUI';
+import { ImageThumb } from '@/components/admin/ImageViewer';
 import { TOUR_STATUS } from '@/lib/tour-status';
 import { toast } from 'sonner';
 import type { Collection, Tour } from '@/types';
@@ -173,7 +174,7 @@ export const AdminCollections = () => {
                                         <TableCell className="font-medium">
                                             <div className="flex items-center gap-3">
                                                 {c.coverImage ? (
-                                                    <img src={c.coverImage} alt={c.name} className="w-10 h-10 rounded-md object-cover shrink-0" />
+                                                    <ImageThumb src={c.coverImage} title={c.name} className="w-10 h-10 rounded-md" />
                                                 ) : (
                                                     <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center">
                                                         <Layers className="w-5 h-5 text-slate-400" />
