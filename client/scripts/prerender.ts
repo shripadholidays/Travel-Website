@@ -283,7 +283,7 @@ async function main() {
     pages.push({
         path: '/blog',
         title: 'Travel Magazine: Guides & Tips',
-        description: 'Travel guides, packing lists, budget tips and food ideas from the Plan Your Tours travel magazine, written to help you plan your next trip.',
+        description: 'Trip notes and travel guides from the Plan Your Tours team in Ujjain, to help you plan your next holiday.',
         jsonLd: posts.length ? graph(itemListJsonLd(posts.map((p) => ({ name: p.title, path: articlePath(p) })))) : undefined,
         body: `<h1>Travel Magazine</h1>${para('Stories, tips, and guides to inspire your next adventure.')}`
             + list(posts.map((p) => `${link(articlePath(p), p.title)}${p.excerpt ? ` — ${esc(summarize(p.excerpt, 160))}` : ''}`)),
