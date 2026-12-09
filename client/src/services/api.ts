@@ -38,14 +38,31 @@ async function request<T>(
         config.headers = headers;
     }
 
-    const response = await fetch(url, config);
+    // Never wait forever: a request that gets no answer ends with a clear message.
+    // Uploads get longer. The server waking up from sleep can take up to about a minute.
+    const limitMs = options.body instanceof FormData ? 120_000 : 45_000;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), limitMs);
+    if (options.signal) options.signal.addEventListener('abort', () => controller.abort(), { once: true });
+    config.signal = controller.signal;
 
-    // Handle 204 No Content
-    if (response.status === 204) {
-        return undefined as T;
+    let response: Response;
+    let json: ApiResponse<T>;
+    try {
+        response = await fetch(url, config);
+        // Handle 204 No Content
+        if (response.status === 204) return undefined as T;
+        json = await response.json();
+    } catch (err) {
+        if (controller.signal.aborted && !options.signal?.aborted) {
+            throw new ApiError(408, 'The server took too long to answer. Please check your connection and try again.');
+        }
+        if (err instanceof SyntaxError) throw new ApiError(502, 'The server sent an unexpected answer. Please try again.');
+        if ((err as Error).name === 'AbortError') throw err;
+        throw new ApiError(0, 'Could not reach the server. Please check your connection and try again.');
+    } finally {
+        clearTimeout(timer);
     }
-
-    const json: ApiResponse<T> = await response.json();
 
     if (!response.ok || json.status === 'error' || json.status === 'fail') {
         // Redirect to login on 401

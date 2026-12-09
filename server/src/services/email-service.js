@@ -29,7 +29,11 @@ const money = (amount, currency) => require('./currency').formatMoney(amount, cu
 let transporter = null;
 
 if (apiKey && apiKey.startsWith('re_')) {
-    transporter = nodemailer.createTransport({ host, port, secure, auth: { user, pass: apiKey } });
+    // Time limits so a slow mail connection gives up instead of hanging
+    transporter = nodemailer.createTransport({
+        host, port, secure, auth: { user, pass: apiKey },
+        connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
+    });
 }
 
 const sendEmail = async (mailOptions) => {

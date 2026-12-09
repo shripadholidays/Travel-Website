@@ -100,6 +100,8 @@ app.use(express.urlencoded({ extended: true }));
 // A built trip (with its day plans) and the trip builder's price list are bigger than other requests
 app.post('/api/v1/custom-trips', express.json({ limit: '64kb' }));
 app.put('/api/v1/admin/trip-builder', express.json({ limit: '512kb' }));
+// No request may hang: unanswered ones end with a 503 (uploads and payment calls get longer)
+app.use(require('./middlewares/request-timeout')(25_000, { slowPaths: ['/api/v1/upload', '/api/v1/payments', '/api/v1/flights', '/api/v1/hotels', '/api/v1/tours/bulk'] }));
 app.use(express.json({ limit: config.app.bodyLimit }));
 app.use(cookieParser());
 app.use(helmet());
@@ -117,6 +119,8 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', async (req, res) => {
+    // The site pings this from the browser to wake the server; let it read the answer
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
     const dbState = await ping().then(() => 'connected', () => 'disconnected');
     res.status(dbState === 'connected' ? 200 : 503).json({
         status: dbState === 'connected' ? 'ok' : 'degraded',
