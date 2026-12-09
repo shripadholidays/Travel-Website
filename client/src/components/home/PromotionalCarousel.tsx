@@ -32,10 +32,10 @@ const FALLBACK: PromoSlide[] = [
         accentColor: "text-amber-400", searchQuery: "Dubai", discount: "", fromPrice: 1500,
     },
     {
-        partner: "Switzerland", title: "Alpine Peaks & Valleys",
-        subtitle: "Breathe in the freshest air atop the world's most famous mountains.",
-        image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?q=80&w=1600",
-        accentColor: "text-blue-200", searchQuery: "Switzerland", discount: "", fromPrice: 1800,
+        partner: "Bali", title: "Temples, Rice Terraces and the Sea",
+        subtitle: "A private pool villa, Mount Batur at sunrise and a day out to Nusa Penida.",
+        image: "/images/trips/tanah-lot.webp",
+        accentColor: "text-emerald-300", searchQuery: "Bali", discount: "", fromPrice: 55999,
     },
 ];
 
