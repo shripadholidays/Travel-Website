@@ -317,3 +317,20 @@ describe('undo a delete', () => {
         expect(res.body.data?.undo).toBeUndefined();
     });
 });
+
+describe('changing a password', () => {
+    it('needs the current password, and lets a Google-only account add a first one', async () => {
+        const local = await User.insert({ displayName: 'Pat', email: 'pat@example.com', authProvider: 'local', role: 'user', password: await User.hashPassword('oldpass1') });
+        const wrong = await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(local)).send({ currentPassword: 'nope', newPassword: 'newpass1' });
+        expect(wrong.status).toBe(400);
+        await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(local)).send({ currentPassword: 'oldpass1', newPassword: 'newpass1' }).expect(200);
+        await request(app).post('/api/v1/auth/login').send({ email: 'pat@example.com', password: 'newpass1' }).expect(200);
+
+        const g = await User.insert({ displayName: 'Gee', email: 'gee@example.com', authProvider: 'google', role: 'user' });
+        expect((await request(app).get('/api/v1/users/profile').set('Cookie', cookieFor(g))).body.data.user.hasPassword).toBe(false);
+        await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(g)).send({ newPassword: 'firstpw1' }).expect(200);
+        expect((await request(app).get('/api/v1/users/profile').set('Cookie', cookieFor(g))).body.data.user.hasPassword).toBe(true);
+        // Once it has a password, the current one is required
+        expect((await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(g)).send({ newPassword: 'another1' })).status).toBe(400);
+    });
+});

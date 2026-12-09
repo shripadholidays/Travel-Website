@@ -22,6 +22,8 @@ export interface User {
     bookingCount?: number;
     isEmailVerified?: boolean;
     authProvider?: 'local' | 'google';
+    /** Whether the account has a password (a Google-only account has none yet) */
+    hasPassword?: boolean;
     createdAt: string;
     updatedAt: string;
 }

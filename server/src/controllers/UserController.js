@@ -10,8 +10,14 @@ const REQUIRED_REVIEWS = 5;
 const REQUIRED_ACCOUNT_AGE_DAYS = 30;
 
 // GET /users/profile
-exports.getProfile = (req, res) => {
+exports.getProfile = async (req, res) => {
     const user = { ...req.user };
+    // Whether the account has a password (settings show "change" or "set" accordingly); never the password itself
+    try {
+        user.hasPassword = !!(await User.findByEmail(req.user.email, { secrets: true }))?.password;
+    } catch {
+        user.hasPassword = user.authProvider !== 'google';
+    }
     // Google has already verified these addresses (older accounts were saved without the flag)
     if (user.authProvider === 'google') user.isEmailVerified = true;
     // What this person may open in the admin area (the client builds its menus from it)

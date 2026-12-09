@@ -18,6 +18,7 @@ import { useMyBlogPosts, useDeleteBlogPost } from "@/hooks/use-blog";
 import { useWriteEligibility } from "@/hooks/use-write-eligibility";
 import { TravelOrderCard } from "@/components/travel/TravelOrderCard";
 import { MyCustomTrips } from "@/components/trip-builder/MyCustomTrips";
+import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import type { TravelOrder } from "@/types/travel";
 import { useAuth } from "@/context/AuthContext";
 import { useTourModal } from "@/hooks/use-tour-modal";
@@ -590,15 +591,7 @@ export const Dashboard = () => {
                                     </div>
                                 </form>
 
-                                {user?.authProvider !== 'google' && (
-                                    <div className="mt-10 pt-8 border-t border-slate-100 max-w-lg">
-                                        <h3 className="font-bold text-brand-blue mb-1">Password</h3>
-                                        <p className="text-sm text-muted-foreground mb-3">We'll email you a secure link to choose a new password.</p>
-                                        <Button variant="outline" className="rounded-full" asChild>
-                                            <Link to="/forgot-password">Change password</Link>
-                                        </Button>
-                                    </div>
-                                )}
+                                <ChangePasswordForm />
 
                                 <div className="mt-10 pt-8 border-t border-slate-100 max-w-lg">
                                     <h3 className="font-bold text-brand-blue mb-4">Quick Links</h3>

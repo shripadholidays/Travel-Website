@@ -37,6 +37,7 @@ function publicUser(user) {
         roleLabel: ROLES[user.role]?.label ?? user.role,
         permissions: permissionsFor(user.role),
         authProvider: user.authProvider,
+        ...(user.password !== undefined ? { hasPassword: !!user.password } : {}),
         isEmailVerified: !!user.isEmailVerified || user.authProvider === 'google',
         createdAt: user.createdAt,
     };
@@ -275,8 +276,9 @@ exports.forgotPassword = async (req, res) => {
         if (!email) return ResponseHandler.fail(res, 400, 'Email is required.');
 
         const user = await User.findByEmail(email, { secrets: true });
-        // Always respond the same way — don't reveal whether the account exists
-        if (!user || user.authProvider !== 'local') {
+        // Always respond the same way — don't reveal whether the account exists.
+        // Google accounts get a link too: it lets them add a password to the same account.
+        if (!user) {
             return ResponseHandler.success(res, null, 'If an account with that email exists, a reset link has been sent.');
         }
 
@@ -294,6 +296,36 @@ exports.forgotPassword = async (req, res) => {
     } catch (err) {
         logger.error('Forgot password failed', { error: err.message });
         return ResponseHandler.error(res, 500, 'Failed to process request.');
+    }
+};
+
+// POST /auth/change-password — { currentPassword, newPassword } while signed in.
+// An account with a password must give it; a Google-only account can add its first one.
+exports.changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body || {};
+        if (!newPassword || String(newPassword).length < 6) {
+            return ResponseHandler.fail(res, 400, 'The new password must be at least 6 characters.');
+        }
+        const user = await User.findByEmail(req.user.email, { secrets: true });
+        if (!user) return ResponseHandler.fail(res, 404, 'Account not found.');
+        if (user.password) {
+            if (!currentPassword || !(await User.comparePassword(user, currentPassword))) {
+                return ResponseHandler.fail(res, 400, 'Your current password is not right.');
+            }
+            if (await User.comparePassword(user, newPassword)) {
+                return ResponseHandler.fail(res, 400, 'Choose a password different from the current one.');
+            }
+        }
+        const hadPassword = !!user.password;
+        user.password = await User.hashPassword(String(newPassword));
+        user.resetPasswordToken = null;
+        user.resetPasswordExpiry = null;
+        await User.save(user);
+        return ResponseHandler.success(res, { hasPassword: true }, hadPassword ? 'Password changed.' : 'Password set. You can now also sign in with your email and password.');
+    } catch (err) {
+        logger.error('Change password failed', { error: err.message });
+        return ResponseHandler.error(res, 500, 'Could not change the password.');
     }
 };
 
