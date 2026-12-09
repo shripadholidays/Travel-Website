@@ -55,6 +55,12 @@ async function request<T>(
         throw new ApiError(response.status, json.message, json.errors);
     }
 
+    // A delete the server can still take back: offer Undo (see UndoToasts)
+    const undo = (json.data as { undo?: { token?: unknown; expiresAt?: unknown } } | null)?.undo;
+    if (undo && typeof undo.token === 'string' && typeof undo.expiresAt === 'string') {
+        window.dispatchEvent(new CustomEvent('pyt:undo', { detail: { token: undo.token, expiresAt: undo.expiresAt, message: json.message } }));
+    }
+
     return json.data;
 }
 

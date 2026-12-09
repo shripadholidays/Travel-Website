@@ -135,7 +135,7 @@ export const AdminReviews = () => {
                 open={!!deleteTarget}
                 onOpenChange={(o) => !o && setDeleteTarget(null)}
                 title="Remove this review?"
-                description="It is permanently removed from the tour and the tour's rating is recalculated."
+                description="It is removed from the tour and the rating is recalculated. You can undo it for 2 minutes."
                 confirmLabel="Remove"
                 destructive
                 loading={deleteReview.isPending}

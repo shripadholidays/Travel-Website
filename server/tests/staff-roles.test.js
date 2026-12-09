@@ -279,3 +279,41 @@ describe('admin needs the password login', () => {
         await request(app).get('/api/v1/admin/stats').set('Cookie', `${config.auth.cookieName}=${other}`).expect(403);
     });
 });
+
+describe('undo a delete', () => {
+    it('puts a deleted tour back, including its place in collections', async () => {
+        const admin = await createUser('admin');
+        const t = await tour();
+        const col = await Collection.insert({ name: 'Hills', slug: 'hills', description: 'x', coverImage: '/x.webp', tours: [t._id] });
+        const del = await request(app).delete(`/api/v1/tours/${t._id}`).set('Cookie', cookieFor(admin)).expect(200);
+        const token = del.body.data.undo.token;
+        expect(await TravelDestination.findById(t._id)).toBeNull();
+        expect((await Collection.findById(col._id)).tours).toEqual([]);
+
+        await request(app).post(`/api/v1/undo/${token}`).set('Cookie', cookieFor(admin)).expect(200);
+        expect((await TravelDestination.findById(t._id)).title).toBe(t.title);
+        expect((await Collection.findById(col._id)).tours).toEqual([t._id]);
+        // A token works once
+        await request(app).post(`/api/v1/undo/${token}`).set('Cookie', cookieFor(admin)).expect(410);
+    });
+
+    it('lets only the person who deleted undo it, and not after the time is up', async () => {
+        const admin = await createUser('admin');
+        const other = await createUser('admin');
+        const d = await Destination.insert({ name: 'Goa', slug: 'goa', country: 'India', continent: 'Asia', description: 'Beaches', coverImage: '/g.webp' });
+        const del = await request(app).delete(`/api/v1/destinations/${d._id}`).set('Cookie', cookieFor(admin)).expect(200);
+        const token = del.body.data.undo.token;
+        await request(app).post(`/api/v1/undo/${token}`).set('Cookie', cookieFor(other)).expect(410);
+        const { run } = require('../src/db');
+        await run('UPDATE undo_log SET expires_at = ? WHERE token = ?', [new Date(Date.now() - 1000).toISOString(), token]);
+        await request(app).post(`/api/v1/undo/${token}`).set('Cookie', cookieFor(admin)).expect(410);
+        expect(await Destination.findById(d._id)).toBeNull();
+    });
+
+    it('offers no undo when the delete is refused', async () => {
+        const admin = await createUser('admin');
+        const res = await request(app).delete('/api/v1/tours/000000000000000000000000').set('Cookie', cookieFor(admin));
+        expect(res.status).toBe(404);
+        expect(res.body.data?.undo).toBeUndefined();
+    });
+});

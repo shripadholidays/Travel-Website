@@ -277,7 +277,7 @@ export const AdminUsers = () => {
                 open={!!deleteTarget}
                 onOpenChange={(o) => !o && setDeleteTarget(null)}
                 title="Delete account?"
-                description={`"${deleteTarget?.displayName}" will be permanently removed. This cannot be undone.`}
+                description={`"${deleteTarget?.displayName}" will be deleted. You can undo it for 2 minutes.`}
                 confirmLabel="Delete"
                 destructive
                 loading={deleteUser.isPending}

@@ -30,6 +30,7 @@ const collectionRoutes = require('./routes/collection-route');
 const blogRoutes = require('./routes/blog-route');
 const wishlistRoutes = require('./routes/wishlist-route');
 const adminRoutes = require('./routes/admin-route');
+const undoRoutes = require('./routes/undo-route');
 const settingsRoutes = require('./routes/settings-route');
 const uploadRoutes = require('./routes/upload-route');
 const couponRoutes = require('./routes/coupon-route');
@@ -135,7 +136,7 @@ app.get([
 // Changes to anything the prerendered pages show (content, reviews, settings) rebuild the site
 app.use([
     '/api/v1/tours', '/api/v1/blog', '/api/v1/destinations', '/api/v1/collections',
-    '/api/v1/admin/settings', '/api/v1/admin/reviews', '/api/v1/admin/collections',
+    '/api/v1/admin/settings', '/api/v1/admin/reviews', '/api/v1/admin/collections', '/api/v1/undo',
 ], rebuildSite);
 
 app.use('/api/v1/auth', authRoutes);
@@ -158,6 +159,7 @@ app.use('/api/v1/flights', flightRoutes);
 app.use('/api/v1/hotels', hotelRoutes);
 app.use('/api/v1/travel-orders', travelOrderRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/undo', undoRoutes);
 
 // 404 handler
 app.use((req, res) => {

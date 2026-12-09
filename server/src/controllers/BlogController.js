@@ -182,7 +182,7 @@ exports.deletePost = async (req, res) => {
 function notifyEditors(post, writer) {
     sendAdminAlert(`Article submitted for review: ${post.title}`, [
         ['Writer', writer?.displayName || writer?.email],
-        ['Review it', `${frontendOrigin()}/admin/blog`],
+        ['Review it', `${frontendOrigin()}/office-bsbk03k/blog`],
     ], { replyTo: writer?.email }).catch((err) => logger.error('Review alert failed', { error: err.message }));
 }
 

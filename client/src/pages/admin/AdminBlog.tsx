@@ -264,7 +264,7 @@ export const AdminBlog = () => {
                 open={!!deleteTarget}
                 onOpenChange={(o) => !o && setDeleteTarget(null)}
                 title="Delete article?"
-                description={`"${deleteTarget?.title}" will be permanently removed. This cannot be undone.`}
+                description={`"${deleteTarget?.title}" will be deleted. You can undo it for 2 minutes.`}
                 confirmLabel="Delete"
                 destructive
                 loading={deleteBlog.isPending}

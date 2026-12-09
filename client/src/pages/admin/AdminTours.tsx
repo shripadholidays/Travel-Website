@@ -339,7 +339,7 @@ export const AdminTours = () => {
                 open={!!deleteTarget}
                 onOpenChange={(o) => !o && setDeleteTarget(null)}
                 title="Delete tour?"
-                description={`"${deleteTarget?.title}" will be permanently removed and taken out of any collections. Tours with bookings can't be deleted; hide them instead.`}
+                description={`"${deleteTarget?.title}" will be deleted and taken out of any collections (you can undo it for 2 minutes). Tours with bookings can't be deleted; hide them instead.`}
                 confirmLabel="Delete"
                 destructive
                 loading={deleteTour.isPending}
@@ -349,7 +349,7 @@ export const AdminTours = () => {
                 open={bulkDelete}
                 onOpenChange={setBulkDelete}
                 title={`Delete ${selected.length} tour${selected.length === 1 ? "" : "s"}?`}
-                description="They will be permanently removed. Any that have bookings are kept; hide those instead."
+                description="They will be deleted, and you can undo it for 2 minutes. Any that have bookings are kept; hide those instead."
                 confirmLabel="Delete"
                 destructive
                 loading={bulk.isPending}

@@ -12,6 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { AuthProvider } from '@/context/AuthContext';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { Toaster } from 'sonner';
+import { UndoToasts } from '@/components/admin/UndoToasts';
 import { useTheme } from '@/lib/theme';
 import { FeatureRoute } from '@/components/FeatureGate';
 
@@ -85,6 +86,7 @@ const RootLayout = () => {
                     </Suspense>
                 </ErrorBoundary>
                 <ThemedToaster />
+                <UndoToasts />
             </CurrencyProvider>
         </AuthProvider>
     );

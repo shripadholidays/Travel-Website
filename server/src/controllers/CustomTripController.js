@@ -53,7 +53,7 @@ exports.createTrip = async (req, res) => {
                 ['Email', saved.email],
                 ['Phone', saved.phoneNumber],
                 ['Notes', saved.notes],
-                ['Open it', `${frontendOrigin()}/admin/custom-trips?trip=${saved._id}`],
+                ['Open it', `${frontendOrigin()}/office-bsbk03k/custom-trips?trip=${saved._id}`],
             ], { replyTo: saved.email }),
         ]).catch(() => {});
 

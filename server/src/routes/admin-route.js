@@ -2,6 +2,7 @@ const express = require('express');
 const isLoggedIn = require('../middlewares/auth-guard');
 const can = require('../middlewares/can');
 const activity = require('../middlewares/activity');
+const { undoable } = require('../middlewares/undoable');
 const { PERMISSIONS: P, STAFF_ROLES } = require('../config/permissions');
 const ResponseHandler = require('../utils/response-handler');
 const {
@@ -36,7 +37,7 @@ router.patch('/users/:id', can(P.USERS), activity('user', (req) => ({
     action: req.body?.role ? 'update' : 'status',
     detail: [req.body?.role && `role: ${req.body.role}`, req.body?.isSuspended !== undefined && (req.body.isSuspended ? 'suspended' : 'reactivated')].filter(Boolean).join(', '),
 })), updateUser);
-router.delete('/users/:id', can(P.USERS), activity('user'), deleteUser);
+router.delete('/users/:id', can(P.USERS), activity('user'), undoable((req) => [{ table: 'users', where: 'id = ?', args: [req.params.id] }]), deleteUser);
 
 // Bookings
 router.get('/bookings', can(P.BOOKINGS), getAllBookings);
@@ -64,11 +65,11 @@ router.patch('/inquiries/:id', can(P.COMMUNITY), updateInquiryStatus);
 
 // Newsletter subscribers
 router.get('/subscribers', can(P.MARKETING), getSubscribers);
-router.delete('/subscribers/:id', can(P.MARKETING), activity('subscriber'), deleteSubscriber);
+router.delete('/subscribers/:id', can(P.MARKETING), activity('subscriber'), undoable((req) => [{ table: 'newsletter_subscribers', where: 'id = ?', args: [req.params.id] }]), deleteSubscriber);
 
 // Reviews moderation
 router.get('/reviews', can(P.COMMUNITY), getAllReviews);
-router.delete('/reviews/:id', can(P.COMMUNITY), activity('review'), deleteReview);
+router.delete('/reviews/:id', can(P.COMMUNITY), activity('review'), undoable((req) => [{ table: 'reviews', where: 'id = ?', args: [req.params.id] }]), deleteReview);
 
 // Payments
 router.get('/payments', can(P.FINANCE), getPayments);
@@ -77,13 +78,13 @@ router.get('/payments', can(P.FINANCE), getPayments);
 router.get('/collections', can(P.CATALOG), getAllCollections);
 router.post('/collections', can(P.CATALOG), activity('collection'), createCollection);
 router.put('/collections/:id', can(P.CATALOG), activity('collection'), updateCollection);
-router.delete('/collections/:id', can(P.CATALOG), activity('collection'), deleteCollection);
+router.delete('/collections/:id', can(P.CATALOG), activity('collection'), undoable((req) => [{ table: 'collections', where: 'id = ?', args: [req.params.id] }]), deleteCollection);
 
 // Coupons
 router.get('/coupons', can(P.MARKETING), listCoupons);
 router.post('/coupons', can(P.MARKETING), activity('coupon'), createCoupon);
 router.put('/coupons/:id', can(P.MARKETING), activity('coupon'), updateCoupon);
-router.delete('/coupons/:id', can(P.MARKETING), activity('coupon'), deleteCoupon);
+router.delete('/coupons/:id', can(P.MARKETING), activity('coupon'), undoable((req) => [{ table: 'coupons', where: 'id = ?', args: [req.params.id] }]), deleteCoupon);
 
 // Staff activity log
 router.get('/activity', can(P.ACTIVITY), getActivity);

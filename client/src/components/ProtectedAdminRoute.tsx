@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { rememberReturnTo } from '@/lib/return-to';
 import { useAuth } from '@/context/AuthContext';
+import { AdminSignIn } from '@/components/admin/AdminSignIn';
 import { Spinner } from '@/components/ui/spinner';
 import { adminHome, canOpenAdminPath, isStaff } from '@/lib/admin-access';
 
@@ -16,14 +16,9 @@ export const ProtectedAdminRoute = () => {
         );
     }
 
-    if (!isAuthenticated) {
-        rememberReturnTo(location);
-        return <Navigate to="/login" replace />;
-    }
-
-    if (!isStaff(user)) {
-        return <Navigate to="/dashboard" replace />;
-    }
+    // The admin address has its own password-only sign-in, shown in place (no redirect)
+    if (!isAuthenticated) return <AdminSignIn />;
+    if (!isStaff(user)) return <AdminSignIn signedInAs={user?.email} />;
 
     // Each role only opens the pages it works on
     if (!canOpenAdminPath(user, location.pathname)) {

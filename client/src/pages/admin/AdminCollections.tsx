@@ -317,7 +317,7 @@ export const AdminCollections = () => {
                 open={!!deleteTarget}
                 onOpenChange={o => !o && setDeleteTarget(null)}
                 title="Delete collection?"
-                description={`"${deleteTarget?.name}" will be permanently removed.`}
+                description={`"${deleteTarget?.name}" will be deleted. You can undo it for 2 minutes.`}
                 confirmLabel="Delete"
                 destructive
                 loading={deleteCollection.isPending}

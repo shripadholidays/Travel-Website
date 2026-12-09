@@ -1,5 +1,6 @@
 const express = require('express');
 const isLoggedIn = require('../middlewares/auth-guard');
+const { undoable } = require('../middlewares/undoable');
 const optionalAuth = require('../middlewares/optional-auth');
 const canWriteArticle = require('../middlewares/can-write-article');
 const {
@@ -17,6 +18,6 @@ router.get('/:slug', optionalAuth, getPostBySlug);
 router.post('/', isLoggedIn, canWriteArticle, createPost);
 // Ownership and who may publish are checked in the controller
 router.put('/:id', isLoggedIn, updatePost);
-router.delete('/:id', isLoggedIn, deletePost);
+router.delete('/:id', isLoggedIn, undoable((req) => [{ table: 'blog_posts', where: 'id = ?', args: [req.params.id] }]), deletePost);
 
 module.exports = router;
