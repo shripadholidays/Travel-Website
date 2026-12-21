@@ -121,8 +121,10 @@ app.get('/', (req, res) => {
 app.get('/health', async (req, res) => {
     // The site pings this from the browser to wake the server; let it read the answer
     res.set('Cross-Origin-Resource-Policy', 'cross-origin');
-    const dbState = await ping().then(() => 'connected', () => 'disconnected');
-    res.status(dbState === 'connected' ? 200 : 503).json({
+    // Answers within about 3 seconds whatever the database does. The server itself is up, so this stays 200
+    // (keep-awake pingers treat anything else as a failure and switch themselves off); the body says how the database is.
+    const dbState = await ping(3_000).then(() => 'connected', () => 'disconnected');
+    res.status(200).json({
         status: dbState === 'connected' ? 'ok' : 'degraded',
         pid: process.pid,
         database: dbState,

@@ -8,20 +8,23 @@ const { flushRebuild } = require('./src/services/site-rebuild');
 
 const { port: PORT } = config.app;
 
-// --- Start server once the database is reachable and up to date ---
-let server;
-(async () => {
+// --- Start server ---
+// Listen straight away so the host sees a running server even if the database is slow to answer.
+// The database is then checked and migrated in the background, retrying instead of quitting:
+// quitting on one slow answer would leave the host restarting a server that never comes up.
+const server = app.listen(PORT, () => {
+    logger.info(`Server running on http://localhost:${PORT}`);
+});
+(async function prepareDatabase(attempt = 1) {
     try {
         db.connect();
-        await db.ping();
+        await db.ping(10_000);
         await migrate();
         logger.info(`Database ready (${config.db.url.startsWith('file:') ? config.db.url : 'Turso'})`);
-        server = app.listen(PORT, () => {
-            logger.info(`Server running on http://localhost:${PORT}`);
-        });
     } catch (err) {
-        logger.error('Failed to connect to the database', { error: err.message });
-        process.exit(1);
+        const wait = Math.min(30_000, 2_000 * attempt);
+        logger.error('Database not ready, trying again', { attempt, retryInMs: wait, error: err.message });
+        setTimeout(() => prepareDatabase(attempt + 1), wait);
     }
 })();
 
@@ -31,11 +34,10 @@ const gracefulShutdown = (signal) => {
         logger.info('Database connection closed');
         process.exit(0);
     });
-    if (server) server.close(() => {
+    server.close(() => {
         logger.info('HTTP server closed');
         finish();
     });
-    else finish();
     setTimeout(() => {
         logger.error('Forced shutdown after timeout');
         process.exit(1);

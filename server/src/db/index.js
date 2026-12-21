@@ -72,9 +72,16 @@ async function transaction(work) {
     }
 }
 
-async function ping() {
-    await db().execute('SELECT 1');
-    return true;
+// A hung database must not hang the caller: give up after `ms`
+async function ping(ms = 5_000) {
+    let timer;
+    const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Database did not answer within ${ms} ms`)), ms); });
+    try {
+        await Promise.race([db().execute('SELECT 1'), timeout]);
+        return true;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 module.exports = { connect, db, close, all, get, run, batch, transaction, ping };
