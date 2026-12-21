@@ -55,13 +55,18 @@ app.use((req, res, next) => {
     next();
 });
 
+const loggedBlockedOrigins = new Set();
 const allowedOrigins = [config.cors.localOrigin, ...config.cors.productionOrigins].filter(Boolean);
 
 app.use(cors({
     origin: (origin, callback) => {
         if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-        // Other sites get no CORS headers (the browser blocks them); not a server error
-        logger.warn('Blocked request from an origin not in PRODUCTION_FRONTEND_ORIGIN', { origin });
+        // Other sites get no CORS headers (the browser blocks them); not a server error.
+        // Logged once per origin, so a preview build's many calls don't bury real errors in the logs.
+        if (!loggedBlockedOrigins.has(origin) && loggedBlockedOrigins.size < 200) {
+            loggedBlockedOrigins.add(origin);
+            logger.warn('Blocked request from an origin not in PRODUCTION_FRONTEND_ORIGIN (logged once)', { origin });
+        }
         return callback(null, false);
     },
     credentials: true,
