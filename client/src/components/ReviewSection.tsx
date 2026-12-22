@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Star, Loader2, MessageSquare, BadgeCheck } from 'lucide-react';
+import { Star, MessageSquare, BadgeCheck } from 'lucide-react';
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Link, useLocation } from 'react-router-dom';
 import { rememberReturnTo } from '@/lib/return-to';
 import { format } from 'date-fns';
@@ -192,7 +193,7 @@ export const ReviewSection = ({ tourId }: { tourId: string }) => {
                     </div>
                     <Button type="submit" variant="brand" size="lg" className="rounded-xl" disabled={createReview.isPending}>
                         {createReview.isPending ? (
-                            <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Submitting…</>
+                            <><BalloonSpinner className="mr-2" /> Submitting…</>
                         ) : (
                             'Submit Review'
                         )}

@@ -177,7 +177,7 @@ export const Navbar = () => {
                                         to={item.path}
                                         aria-current={active ? 'page' : undefined}
                                         className={cn(
-                                            "px-2.5 xl:px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap",
+                                            "px-2.5 xl:px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap",
                                             isOverlay
                                                 ? cn("text-white hover:bg-white/20 [text-shadow:0_1px_3px_rgba(0,0,0,0.4)]", active && "bg-white/25")
                                                 : cn("text-brand-blue hover:bg-black/5", active && "bg-brand-orange/10 text-brand-orange")

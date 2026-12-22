@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Lock, Eye, EyeOff, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { motion } from "framer-motion";
 import { api } from "@/services/api";
 import { PageTitle } from "@/components/PageTitle";
@@ -59,7 +60,7 @@ export const ResetPasswordPage = () => {
 
                 {done ? (
                     <div className="flex flex-col items-center gap-4 py-8 text-center">
-                        <CheckCircle2 className="w-16 h-16 text-green-500" />
+                        <Mascot size={84} motion="rise" />
                         <h2 className="text-xl font-bold">Password updated!</h2>
                         <p className="text-muted-foreground text-sm">Redirecting you to sign in…</p>
                     </div>
@@ -107,7 +108,7 @@ export const ResetPasswordPage = () => {
                                 </div>
                             </div>
                             <Button type="submit" variant="brand" className="w-full h-11 rounded-xl" disabled={isLoading}>
-                                {isLoading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Updating…</> : "Update password"}
+                                {isLoading ? <><BalloonSpinner className="mr-2" /> Updating…</> : "Update password"}
                             </Button>
                         </form>
                     </>

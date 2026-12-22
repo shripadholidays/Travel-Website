@@ -38,3 +38,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         </HelmetProvider>
     </React.StrictMode>,
 )
+
+// Home page loader (injected into index.html by vite.config.ts): fade it out once its one-time
+// animation has finished and the app has painted underneath it.
+declare global {
+    interface Window { __brandLoader?: Promise<unknown>; __hideBrandLoader?: () => void }
+}
+window.__brandLoader?.then(() => requestAnimationFrame(() => window.__hideBrandLoader?.()))

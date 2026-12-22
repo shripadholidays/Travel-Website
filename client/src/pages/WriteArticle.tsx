@@ -5,7 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { ArrowLeft, Loader2, ImageIcon, Calendar, Eye, Type, Tag as TagIcon, Lock, Star, ShoppingBag, Clock } from "lucide-react";
+import { ArrowLeft, ImageIcon, Calendar, Eye, Type, Tag as TagIcon, Lock, Star, ShoppingBag, Clock } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Image } from "@/components/ui/image";
 import { Spinner } from "@/components/ui/spinner";
 import { PageTitle } from "@/components/PageTitle";
@@ -348,7 +349,7 @@ export const WriteArticle = () => {
                             )}
                             <Button type="submit" variant="brand" className="rounded-full px-8" disabled={isSubmitting}>
                                 {isSubmitting ? (
-                                    <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Saving…</>
+                                    <><BalloonSpinner className="mr-2" /> Saving…</>
                                 ) : isEditor ? (
                                     isEdit ? "Save & Publish" : "Publish Article"
                                 ) : (

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { MessageCircle, SearchX } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { Mascot } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
 import { TourCard } from "@/components/TourCard";
 import { useTours } from "@/hooks/use-tours";
@@ -25,9 +26,7 @@ export const NoResults = ({ title, message, query, onClear, clearLabel = "Clear 
     return (
         <div>
             <div className="rounded-[2rem] bg-slate-50 border border-slate-100 px-6 py-12 text-center">
-                <div className="w-14 h-14 rounded-full bg-brand-orange/10 flex items-center justify-center mx-auto mb-4">
-                    <SearchX className="w-7 h-7 text-brand-orange" />
-                </div>
+                <Mascot size={72} motion="drift" className="mx-auto mb-4" />
                 <h3 className="text-2xl font-display font-bold text-brand-blue">{title}</h3>
                 <p className="mt-2 text-muted-foreground max-w-md mx-auto">{message}</p>
                 <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2, Lock } from "lucide-react";
+import { AlertCircle, Lock } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
 import { PaymentCancelled, payWithRazorpay, type RazorpayCheckout, type RazorpayPaid } from "@/lib/razorpay";
 
@@ -51,7 +52,7 @@ export function RazorpayPayButton({ checkout, onPaid, label, isSubmitting = fals
                 </div>
             )}
             <Button onClick={pay} disabled={busy} className="h-12 w-full bg-brand-orange font-bold text-white hover:bg-brand-orange/90">
-                {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />}
+                {busy ? <BalloonSpinner className="mr-2" /> : <Lock className="mr-2 h-4 w-4" />}
                 {isSubmitting ? "Confirming…" : open ? "Waiting for payment…" : label}
             </Button>
             <p className="text-center text-xs text-muted-foreground">Cards, UPI, netbanking and wallets, secured by Razorpay.</p>

@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Mail, ArrowLeft } from "lucide-react";
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { motion } from "framer-motion";
 import { api } from "@/services/api";
 import { PageTitle } from "@/components/PageTitle";
@@ -52,7 +53,7 @@ export const ForgotPasswordPage = () => {
 
                 {sent ? (
                     <div className="flex flex-col items-center gap-4 py-8 text-center">
-                        <CheckCircle2 className="w-16 h-16 text-green-500" />
+                        <Mascot size={84} motion="rise" />
                         <h2 className="text-xl font-bold">Check your email</h2>
                         <p className="text-muted-foreground text-sm max-w-xs">
                             If an account with <strong>{email}</strong> exists, we've sent a password reset link. Check your inbox (and spam folder).
@@ -86,7 +87,7 @@ export const ForgotPasswordPage = () => {
                                 </div>
                             </div>
                             <Button type="submit" variant="brand" className="w-full h-11 rounded-xl" disabled={isLoading}>
-                                {isLoading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Sending…</> : "Send reset link"}
+                                {isLoading ? <><BalloonSpinner className="mr-2" /> Sending…</> : "Send reset link"}
                             </Button>
                         </form>
                     </>

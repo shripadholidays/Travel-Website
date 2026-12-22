@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { XCircle } from "lucide-react";
+import { Mascot } from "@/components/brand/Brand";
 import { motion } from "framer-motion";
 import { api } from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -30,13 +31,13 @@ export const VerifyEmailPage = () => {
             >
                 {status === "loading" && (
                     <>
-                        <Loader2 className="w-16 h-16 text-brand-orange animate-spin mx-auto" />
+                        <Mascot size={84} motion="float" className="mx-auto" />
                         <h1 className="text-2xl font-display font-bold">Verifying your email…</h1>
                     </>
                 )}
                 {status === "success" && (
                     <>
-                        <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
+                        <Mascot size={84} motion="rise" className="mx-auto" />
                         <h1 className="text-2xl font-display font-bold">Email verified!</h1>
                         <p className="text-muted-foreground">{message}</p>
                         <Button variant="brand" className="rounded-xl" asChild>

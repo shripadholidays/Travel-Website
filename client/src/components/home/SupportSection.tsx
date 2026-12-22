@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Container } from "@/components/ui/container";
 import { resolveIcon } from "@/lib/icons";
-import { Send, Headphones, ShieldCheck, Loader2, Mail } from "lucide-react";
+import { Send, Headphones, ShieldCheck, Mail } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { usePublicSettings, type SupportFeature } from "@/hooks/use-settings";
 import { useCreateInquiry, type InquiryTopic } from "@/hooks/use-contact";
 import { useAuth } from "@/context/AuthContext";
@@ -250,7 +251,7 @@ const MessageBox = ({ greetings }: { greetings: string[] }) => {
                             disabled={createInquiry.isPending}
                             className="w-full h-9 rounded-lg bg-brand-orange text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
                         >
-                            {createInquiry.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                            {createInquiry.isPending ? <BalloonSpinner /> : <Send className="w-4 h-4" />}
                             Send message
                         </button>
                     </form>
@@ -285,7 +286,7 @@ const MessageBox = ({ greetings }: { greetings: string[] }) => {
                         disabled={step !== "compose" || !text.trim() || createInquiry.isPending}
                         className="w-8 h-8 rounded-full bg-brand-orange text-white flex items-center justify-center disabled:bg-slate-200 disabled:text-slate-400 transition-colors"
                     >
-                        {createInquiry.isPending && step === "compose" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                        {createInquiry.isPending && step === "compose" ? <BalloonSpinner /> : <Send className="w-4 h-4" />}
                     </button>
                 </div>
             </form>

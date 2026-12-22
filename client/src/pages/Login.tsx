@@ -6,7 +6,8 @@ import { useReturnAfterAuth } from "@/hooks/use-return-after-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { motion } from "framer-motion";
 import { Image } from "@/components/ui/image";
 import { PageTitle } from "@/components/PageTitle";
@@ -183,7 +184,7 @@ export const LoginPage = () => {
                             </div>
                         </div>
                         <Button type="submit" variant="brand" className="w-full h-11 rounded-xl" disabled={isLoading}>
-                            {isLoading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Signing in…</> : "Sign In"}
+                            {isLoading ? <><BalloonSpinner className="mr-2" /> Signing in…</> : "Sign In"}
                         </Button>
                     </form>
 

@@ -6,7 +6,8 @@ import { useReturnAfterAuth } from "@/hooks/use-return-after-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, User as UserIcon, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { User as UserIcon, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { motion } from "framer-motion";
 import { Image } from "@/components/ui/image";
 import { PageTitle } from "@/components/PageTitle";
@@ -158,7 +159,7 @@ export const RegisterPage = () => {
                             </div>
                         </div>
                         <Button type="submit" variant="brand" className="w-full h-11 rounded-xl" disabled={isLoading}>
-                            {isLoading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Creating account…</> : "Create Account"}
+                            {isLoading ? <><BalloonSpinner className="mr-2" /> Creating account…</> : "Create Account"}
                         </Button>
                         <p className="text-xs text-center text-muted-foreground">
                             By signing up, you agree to our <Link to="/terms" className="underline hover:text-brand-orange">Terms</Link> and <Link to="/privacy" className="underline hover:text-brand-orange">Privacy Policy</Link>.

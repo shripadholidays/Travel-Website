@@ -1,5 +1,6 @@
 import { useState, type ComponentType } from 'react';
-import { Facebook, Instagram, Twitter, Mail, MapPin, Phone, Send, Loader2 } from 'lucide-react';
+import { Facebook, Instagram, Twitter, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Container } from '@/components/ui/container';
@@ -175,7 +176,7 @@ const NewsletterForm = () => {
                     aria-label="Subscribe"
                 >
                     {subscribe.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <BalloonSpinner />
                     ) : (
                         <Send className="w-4 h-4" />
                     )}

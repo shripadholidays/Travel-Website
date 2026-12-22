@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { toast } from 'sonner';
 import { api } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
@@ -70,7 +71,7 @@ export function ChangePasswordForm() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Button type="submit" variant="brand" className="rounded-full px-6" disabled={busy}>
-                        {busy ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving…</> : hasPassword ? 'Change password' : 'Set password'}
+                        {busy ? <><BalloonSpinner className="mr-2" /> Saving…</> : hasPassword ? 'Change password' : 'Set password'}
                     </Button>
                     <button type="button" onClick={() => setShow((s) => !s)} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                         {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} {show ? 'Hide' : 'Show'} passwords

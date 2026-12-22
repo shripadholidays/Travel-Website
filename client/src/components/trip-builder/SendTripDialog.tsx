@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -55,9 +55,7 @@ export function SendTripDialog({ open, onOpenChange, draft, estimate, routeLabel
             <DialogContent className="max-w-md max-h-[92svh] overflow-y-auto">
                 {sent ? (
                     <div className="text-center py-4" role="status">
-                        <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                            <CheckCircle2 className="w-7 h-7 text-green-600" aria-hidden />
-                        </div>
+                        <Mascot size={84} motion="rise" className="mx-auto mb-4" />
                         <DialogTitle className="text-xl">Your trip is on its way</DialogTitle>
                         <DialogDescription className="mt-2 text-pretty">
                             A travel specialist will check <span className="font-medium text-foreground">{sent.title}</span> and email your final price to{" "}
@@ -109,7 +107,7 @@ export function SendTripDialog({ open, onOpenChange, draft, estimate, routeLabel
                             </div>
                             {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
                             <Button type="submit" variant="brand" className="w-full h-11" disabled={send.isPending}>
-                                {send.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden /> Sending…</> : "Send my trip"}
+                                {send.isPending ? <><BalloonSpinner className="mr-2" /> Sending…</> : "Send my trip"}
                             </Button>
                             {!user && (
                                 <p className="text-xs text-muted-foreground text-center">

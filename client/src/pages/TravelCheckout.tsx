@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Loader2, MapPin, ShieldCheck, XCircle } from 'lucide-react';
+import { Check, MapPin, ShieldCheck, XCircle } from 'lucide-react';
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { toast } from 'sonner';
 import { PageTitle } from '@/components/PageTitle';
 import { FeatureRoute } from '@/components/FeatureGate';
@@ -282,14 +283,14 @@ const TravelCheckout = ({ kind }: { kind: TravelKind }) => {
                                     <section className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-8 md:p-10 text-center" aria-label="Confirmation">
                                         {order.status === 'confirmed' ? (
                                             <>
-                                                <div className="w-20 h-20 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-5"><CheckCircle2 className="w-10 h-10" /></div>
+                                                <Mascot size={110} motion="rise" label className="mx-auto mb-5" />
                                                 <h2 className="text-3xl font-display font-bold text-brand-blue">You're booked!</h2>
                                                 <p className="mt-2 text-muted-foreground">Confirmation sent to {order.contact.email}.</p>
                                                 <p className="mt-4 text-sm">Booking reference <span className="font-mono font-bold text-lg text-brand-blue">{order.providerRef}</span></p>
                                             </>
                                         ) : order.status === 'pending' ? (
                                             <>
-                                                <div className="w-20 h-20 mx-auto rounded-full bg-orange-50 text-brand-orange flex items-center justify-center mb-5"><Loader2 className="w-10 h-10 animate-spin" /></div>
+                                                <Mascot size={100} motion="float" className="mx-auto mb-5" />
                                                 <h2 className="text-3xl font-display font-bold text-brand-blue">Awaiting payment</h2>
                                                 <p className="mt-2 text-muted-foreground">We'll confirm with the {kind === 'flight' ? 'airline' : 'hotel'} as soon as your payment clears.</p>
                                             </>
@@ -341,7 +342,7 @@ const TravelCheckout = ({ kind }: { kind: TravelKind }) => {
                                     disabled={createOrder.isPending}
                                     className="h-14 rounded-full bg-brand-orange font-bold hover:bg-brand-orange/90 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
                                 >
-                                    {createOrder.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    {createOrder.isPending && <BalloonSpinner />}
                                     Continue to payment
                                 </button>
                             )}

@@ -1,35 +1,25 @@
-import { Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Mascot } from "@/components/brand/Brand"
 
 interface SpinnerProps {
     className?: string
-    /** Optional label rendered beneath the spinner. */
+    /** Optional label rendered beneath the balloon. */
     label?: string
-    /** Centers the spinner in a padded flex column. */
+    /** Centers the balloon in a padded flex column. */
     center?: boolean
+    /** Balloon height in px */
+    size?: number
 }
 
-/** Consistent loading indicator used across pages and lists. */
-export const Spinner = ({ className, label, center }: SpinnerProps) => {
-    const spinner = (
-        <Loader2
-            className={cn("h-6 w-6 animate-spin text-brand-orange", className)}
-            aria-hidden="true"
-        />
-    )
-
-    if (!label && !center) return spinner
-
+/** Loading indicator for pages and sections: the balloon mascot, bobbing gently. */
+export const Spinner = ({ className, label, center, size = 52 }: SpinnerProps) => {
     return (
         <div
             role="status"
             aria-live="polite"
-            className={cn(
-                "flex flex-col items-center justify-center gap-3",
-                center && "py-20"
-            )}
+            className={cn("flex flex-col items-center justify-center gap-3", center && "py-20", className)}
         >
-            {spinner}
+            <Mascot size={size} motion="float" />
             {label && <p className="text-sm text-muted-foreground">{label}</p>}
             <span className="sr-only">{label || "Loading"}</span>
         </div>

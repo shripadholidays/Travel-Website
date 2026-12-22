@@ -7,6 +7,7 @@ import { Image } from "@/components/ui/image";
 import { Spinner } from "@/components/ui/spinner";
 import { PageTitle } from "@/components/PageTitle";
 import { CheckCircle2, ChevronRight, Loader2, AlertCircle, MapPin, Calendar, Users, Lock, ShieldCheck, Tag, X, Minus, Plus, Clock, BedDouble } from "lucide-react";
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { format, parseISO } from "date-fns";
@@ -481,9 +482,7 @@ export const BookingPage = () => {
                                 animate={{ opacity: 1, scale: 1 }}
                                 className="text-center py-12"
                             >
-                                <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center text-green-600 mx-auto mb-6">
-                                    <CheckCircle2 className="w-12 h-12" />
-                                </div>
+                                <Mascot size={120} motion="rise" label className="mx-auto mb-6" />
                                 <h2 className="text-3xl font-bold font-display mb-4">You're Booked!</h2>
                                 <p className="text-muted-foreground mb-2 text-lg">Your journey begins now.</p>
                                 <p className="text-muted-foreground mb-8">
@@ -533,7 +532,7 @@ export const BookingPage = () => {
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                                        <BalloonSpinner className="mr-2" />
                                         Processing...
                                     </>
                                 ) : currentStep === 2 ? (

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { MapPin, Home, Search } from "lucide-react";
+import { Home, Search } from "lucide-react";
+import { Mascot } from "@/components/brand/Brand";
 import { PageTitle } from "@/components/PageTitle";
 
 export const NotFound = () => {
@@ -11,7 +12,7 @@ export const NotFound = () => {
                 <div className="relative mb-8">
                     <span className="text-[10rem] font-display font-bold text-brand-orange/10 leading-none select-none">404</span>
                     <div className="absolute inset-0 flex items-center justify-center">
-                        <MapPin className="w-16 h-16 text-brand-orange" />
+                        <Mascot size={150} motion="drift" />
                     </div>
                 </div>
 

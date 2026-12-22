@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
 import type { StripeCheckout } from "@/lib/checkout";
 import { useTheme, type ResolvedTheme } from "@/lib/theme";
@@ -104,7 +105,7 @@ function StripePaymentForm({ onSuccess, isSubmitting = false, submitLabel = "Pay
                 disabled={!stripe || processing || isSubmitting}
                 className="w-full h-12 bg-brand-orange hover:bg-brand-orange/90 text-white font-bold"
             >
-                {processing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                {processing ? <BalloonSpinner className="mr-2" /> : null}
                 {processing ? "Processing..." : submitLabel}
             </Button>
         </div>

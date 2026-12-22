@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
     Map, Heart, Settings, LogOut, ArrowRight, X, Shield, Lock, HelpCircle, Plane, BedDouble,
-    PenTool, MailWarning, LayoutDashboard, Loader2, FileText, Route,
+    PenTool, MailWarning, LayoutDashboard, FileText, Route,
 } from "lucide-react";
+import { BalloonSpinner } from "@/components/brand/Brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -242,7 +243,7 @@ export const Dashboard = () => {
                             Please confirm your email address. We sent a link to <span className="font-semibold">{user?.email}</span> when you signed up.
                         </p>
                         <Button size="sm" variant="outline" className="rounded-full bg-white" onClick={resendVerification} disabled={resending}>
-                            {resending && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />} Send a new link
+                            {resending && <BalloonSpinner className="mr-1.5" />} Send a new link
                         </Button>
                     </div>
                 )}

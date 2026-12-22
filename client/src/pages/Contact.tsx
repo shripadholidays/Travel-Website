@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Mail, MapPin, Phone, Send, Loader2, CheckCircle2, Calendar as CalendarIcon, X, Tag } from "lucide-react";
+import { Mail, MapPin, Phone, Send, Calendar as CalendarIcon, X, Tag } from "lucide-react";
+import { Mascot, BalloonSpinner } from "@/components/brand/Brand";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Container } from "@/components/ui/container";
@@ -141,9 +142,7 @@ export const ContactPage = () => {
                     <div className="lg:col-span-2 bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm">
                         {submitted ? (
                             <div className="text-center py-12" role="status">
-                                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                                    <CheckCircle2 className="w-8 h-8 text-green-600" />
-                                </div>
+                                <Mascot size={96} motion="rise" className="mx-auto mb-4" />
                                 <h2 className="text-2xl font-bold mb-2">Thank you!</h2>
                                 <p className="text-muted-foreground mb-6">
                                     Your message is on its way. We'll reply to <span className="font-medium text-foreground">{form.email}</span> within 24 hours.
@@ -262,7 +261,7 @@ export const ContactPage = () => {
                                 </div>
                                 <Button type="submit" variant="brand" size="lg" disabled={createInquiry.isPending} className="w-full md:w-auto">
                                     {createInquiry.isPending ? (
-                                        <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Sending…</>
+                                        <><BalloonSpinner className="mr-2" /> Sending…</>
                                     ) : (
                                         <><Send className="w-4 h-4 mr-2" /> Send message</>
                                     )}
