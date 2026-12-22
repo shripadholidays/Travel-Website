@@ -184,20 +184,20 @@ setTimeout(hide,9000);})();`;
 /**
  * App icon: the balloon with PYT on a rounded tile (100 x 100).
  * tile: 'navy' (white rigging), 'light' (navy rigging), 'orange' (navy balloon, navy rigging),
- * or 'auto' (light tile, navy tile when the device is in dark mode; for the favicon).
+ * or 'none' (no background: the balloon fills the icon; the basket turns white in dark mode).
  * fullBleed: square tile for iOS and Android masks, which round the corners themselves.
  */
-export function appIconSvg(opts: { tile: 'navy' | 'light' | 'orange' | 'auto'; fullBleed?: boolean; safeZone?: boolean }) {
+export function appIconSvg(opts: { tile: 'navy' | 'light' | 'orange' | 'none'; fullBleed?: boolean; safeZone?: boolean }) {
     const { defs, body } = balloonParts('ai', true, opts.tile === 'orange');
     const rx = opts.fullBleed ? 0 : 23;
-    const fill = { navy: '#0F172A', light: '#F6F4F1', orange: 'url(#aiT)', auto: '#F6F4F1' }[opts.tile];
+    const fill = { navy: '#0F172A', light: '#F6F4F1', orange: 'url(#aiT)', none: '' }[opts.tile];
     const rig = opts.tile === 'navy' ? '#FFFFFF' : '#0F172A';
-    const style = opts.tile === 'auto'
-        ? '<style>.t{fill:#F6F4F1}.r{color:#0F172A}@media (prefers-color-scheme:dark){.t{fill:#0F172A}.r{color:#FFFFFF}}</style>' : '';
+    const style = opts.tile === 'none'
+        ? '<style>.r{color:#0F172A}@media (prefers-color-scheme:dark){.r{color:#FFFFFF}}</style>' : '';
     const tileGrad = opts.tile === 'orange' ? '<linearGradient id="aiT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>' : '';
     // Android masks can crop to a circle: keep the balloon inside the middle 80%
-    const place = opts.safeZone ? 'translate(24 30.2) scale(.52)' : 'translate(18 25.4) scale(.64)';
+    const place = opts.tile === 'none' ? 'translate(11 20.4) scale(.78)' : opts.safeZone ? 'translate(24 30.2) scale(.52)' : 'translate(18 25.4) scale(.64)';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${style}<defs>${tileGrad}${defs}</defs>`
-        + `<rect class="t" width="100" height="100" rx="${rx}" fill="${fill}"/>`
+        + (opts.tile === 'none' ? '' : `<rect width="100" height="100" rx="${rx}" fill="${fill}"/>`)
         + `<g class="r" color="${rig}" transform="${place}">${body}</g></svg>`;
 }
