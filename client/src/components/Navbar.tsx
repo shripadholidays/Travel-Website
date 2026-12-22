@@ -160,7 +160,7 @@ export const Navbar = () => {
             <nav aria-label="Main" className={cn(navClasses, "relative")}>
                 <div className={containerClasses}>
                     <div className="flex items-center gap-4 xl:gap-6 min-w-0">
-                        <Logo light={!isScrolled && isTransparentHeader} className="scale-90 md:scale-100" />
+                        <Logo iconOnPhones light={!isScrolled && isTransparentHeader} />
 
                         {/* Desktop Menu */}
                         <div className={cn(
