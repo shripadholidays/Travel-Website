@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { BlogPost, Tour } from '@/types';
 import {
     MAX_TITLE, SITE_URL, aboutDescription, articleJsonLd, canonicalUrl, destinationJsonLd, fullTitle, headTags, jsonLdText,
-    organizationJsonLd, summarize, tourDescription, tourJsonLd, tourTitle,
+    organizationJsonLd, summarize, tourDescription, tourJsonLd, tourPath, tourTitle,
 } from './seo';
 import type { Destination } from '@/types';
 
@@ -98,6 +98,14 @@ describe('tour structured data', () => {
 
     it('describes a tour with a short overview by its facts', () => {
         expect(tourDescription(tour())).toBe('6-day tour in Tokyo, Japan: Discover Tokyo. Neon streets and quiet temples.');
+    });
+});
+
+describe('tour addresses', () => {
+    it('uses the readable name, and the id only for tours without one', () => {
+        expect(tourPath({ _id: 't1', slug: 'udaipur-and-mount-abu' })).toBe('/tour/udaipur-and-mount-abu');
+        expect(tourPath({ _id: 't1' })).toBe('/tour/t1');
+        expect(tourJsonLd(tour({ slug: 'discover-tokyo' })).url).toBe(`${SITE_URL}/tour/discover-tokyo`);
     });
 });
 

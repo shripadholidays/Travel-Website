@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useTourActions } from "@/hooks/use-tour-actions";
 import { useTourModal } from "@/hooks/use-tour-modal";
 import type { Tour } from "@/types";
+import { tourPath } from "@/lib/seo";
 
 export const TourCard = ({ tour, className }: { tour: Tour, className?: string }) => {
     const { formatPrice } = useCurrency();
@@ -35,7 +36,7 @@ export const TourCard = ({ tour, className }: { tour: Tour, className?: string }
     const highlight = tour.emi?.trim();
 
     return (
-        <Link to={`/tour/${tour._id}`} onClick={handleOpen} className={cn("group block h-full", className)}>
+        <Link to={tourPath(tour)} onClick={handleOpen} className={cn("group block h-full", className)}>
             <div className="relative h-full flex flex-col bg-white rounded-[2rem] overflow-hidden border border-slate-100 shadow-sm transition-[transform,box-shadow] duration-500 ease-out transform-gpu [backface-visibility:hidden] hover:shadow-2xl hover:shadow-brand-blue/10 hover:-translate-y-1.5">
 
                 {/* Image Section */}
@@ -54,7 +55,7 @@ export const TourCard = ({ tour, className }: { tour: Tour, className?: string }
                             {tags.slice(0, 2).map((tag, i) => (
                                 <span key={tag} className={cn(
                                     "text-[10px] font-bold tracking-wider uppercase px-3 py-1.5 rounded-full shadow-lg backdrop-blur-md",
-                                    i === 0 ? "bg-white/95 text-brand-blue" : "bg-brand-orange text-white"
+                                    i === 0 ? "bg-white/95 text-brand-blue" : "bg-brand-orange-deep text-white"
                                 )}>
                                     {tag}
                                 </span>

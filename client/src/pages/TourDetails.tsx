@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { useTour } from "@/hooks/use-tours";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
@@ -35,6 +35,15 @@ export const TourDetails = () => {
         // A staff preview of an unpublished tour is not a traveller's visit
         if (tour && (tour.status ?? 'active') === 'active') addToRecentlyViewed(tour);
     }, [tour?._id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // An old link by id moves to the tour's readable address, keeping any ?query or #section
+    const location = useLocation();
+    const navigate = useNavigate();
+    useEffect(() => {
+        if (tour?.slug && id !== tour.slug) {
+            navigate({ pathname: tourPath(tour), search: location.search, hash: location.hash }, { replace: true, state: location.state });
+        }
+    }, [tour?.slug, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
     if (isLoading) {
         return (
@@ -95,15 +104,15 @@ export const TourDetails = () => {
                     <Container>
                         <div className="flex flex-wrap gap-2 mb-4">
                             {tags.map(tag => (
-                                <span key={tag} className="px-3 py-1 bg-brand-orange text-white text-xs font-bold rounded-full uppercase tracking-wider">
+                                <span key={tag} className="px-3 py-1 bg-brand-orange-deep text-white text-xs font-bold rounded-full uppercase tracking-wider">
                                     {tag}
                                 </span>
                             ))}
                         </div>
                         <h1 className="text-4xl md:text-6xl font-display font-bold text-white mb-4 drop-shadow-lg max-w-4xl">{tour.title}</h1>
                         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-white/90 font-medium">
-                            <span className="flex items-center gap-2"><MapPin className="w-5 h-5 text-brand-orange" /> {tour.location}</span>
-                            <span className="flex items-center gap-2"><Clock className="w-5 h-5 text-brand-orange" /> {durationLabel}</span>
+                            <span className="flex items-center gap-2"><MapPin className="w-5 h-5 text-brand-orange-bright" /> {tour.location}</span>
+                            <span className="flex items-center gap-2"><Clock className="w-5 h-5 text-brand-orange-bright" /> {durationLabel}</span>
                             {rating > 0 && (
                                 <span className="flex items-center gap-2"><Star className="w-5 h-5 text-yellow-400 fill-yellow-400" /> {rating} <span className="text-white/70">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span></span>
                             )}

@@ -396,7 +396,7 @@ export const WriteArticle = () => {
                                     {user?.profilePicture ? (
                                         <img src={user.profilePicture} alt={user.displayName} referrerPolicy="no-referrer" className="w-7 h-7 rounded-full object-cover" />
                                     ) : (
-                                        <div className="w-7 h-7 rounded-full bg-brand-orange flex items-center justify-center text-white text-xs font-bold">
+                                        <div className="w-7 h-7 rounded-full bg-brand-orange-deep flex items-center justify-center text-white text-xs font-bold">
                                             {user?.displayName?.charAt(0)?.toUpperCase() ?? "?"}
                                         </div>
                                     )}

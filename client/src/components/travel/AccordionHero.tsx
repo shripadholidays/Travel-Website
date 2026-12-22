@@ -71,7 +71,7 @@ export const AccordionHero = ({ panels, defaultIndex = 1, eyebrow, description }
                                         transition={{ delay: 0.15, duration: 0.5 }}
                                         className="max-w-2xl"
                                     >
-                                        <span className="inline-block text-brand-orange font-bold text-sm tracking-[0.3em] uppercase mb-4">
+                                        <span className="inline-block text-brand-orange-bright font-bold text-sm tracking-[0.3em] uppercase mb-4">
                                             {eyebrow}
                                         </span>
                                         <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-bold text-white mb-6 leading-none">

@@ -11,6 +11,8 @@ const TravelDestination = defineTable({
     table: 'tours',
     fields: {
         title: { type: 'text', required: 'Title is required', trim: true, label: 'Title' },
+        // Readable address, /tour/<slug>: made from the title once, then kept (services/tour-slugs)
+        slug: 'text',
         location: { type: 'text', required: 'Location is required', trim: true, label: 'Location' },
         price: {
             type: 'number', default: 0, label: 'Price', required: isLive, requiredMessage: 'Price is required',
@@ -57,6 +59,7 @@ const TravelDestination = defineTable({
     },
     async beforeSave(doc) {
         if (SYMBOLS[doc.currency]) doc.currency = SYMBOLS[doc.currency];
+        if (!doc.slug && doc.title) doc.slug = await require('../services/tour-slugs').uniqueTourSlug(doc.title, doc._id);
         // Price, duration and itinerary follow the cheapest trip length when the tour has choices
         applyCheapestChoice(doc);
         // The USD price index always follows the price. Required here to avoid a load-order cycle with settings.

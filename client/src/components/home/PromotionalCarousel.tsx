@@ -159,7 +159,7 @@ export const PromotionalCarousel = () => {
                                 </button>
                             ))}
                         </div>
-                        <span className="text-xs font-medium text-white/60 tabular-nums">
+                        <span className="text-xs font-medium text-white/90 tabular-nums drop-shadow">
                             {String(activeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
                         </span>
                     </div>

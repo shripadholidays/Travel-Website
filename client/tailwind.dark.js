@@ -55,6 +55,11 @@ export const PALETTES = {
 export const ACTIVE = process.env.DARK_PALETTE || 'espresso';
 
 const BRAND = { blue: '#0F172A', orange: '#F97316', light: '#F8FAFC', dark: '#020617' };
+// Orange for words and small icons on light backgrounds: the bright brand orange is only 2.8:1 on
+// white; this deeper one (the balloon's skirt colour) is 5.2:1. Dark mode keeps the bright orange.
+const ORANGE_INK = '#C2410C';
+// Orange for words on dark backgrounds and photos (footer, hero), where the deep one would sink
+const ORANGE_BRIGHT = '#FB923C';
 
 // ---------- colour helpers ----------
 const hexToRgb = (hex) => {
@@ -133,6 +138,12 @@ function scale(role) {
             ? withVar(`--c-${role}-brand-${k}`, light, (P) => brandDark(P, role, k))
             : light;
     }
+    if (role === 'text') {
+        out.brand.orange = withVar('--c-text-brand-orange', ORANGE_INK, () => BRAND.orange);
+        out.brand['orange-bright'] = ORANGE_BRIGHT;
+    }
+    // Small badges with white words: white on the deep orange reads (5.2:1), on the bright one it doesn't
+    if (role === 'bg') out.brand['orange-deep'] = ORANGE_INK;
     // White: bg/border/ring flip to the dark surface, except faint glass (< 50%) over photos
     out.white = role === 'text'
         ? '#ffffff'

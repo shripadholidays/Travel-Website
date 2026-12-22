@@ -14,6 +14,7 @@ import { EmptyState, PageHeader, SearchField, StatusTabs, TableFooter } from '@/
 import { toQuery } from '@/hooks/use-admin';
 import { useDebounced } from '@/hooks/use-debounced';
 import type { Pagination, Review } from '@/types';
+import { tourPath } from "@/lib/seo";
 
 function useAdminReviews(params: { search: string; rating: string; page: number }) {
     return useQuery({
@@ -112,7 +113,7 @@ export const AdminReviews = () => {
                                                     <p className="mt-0.5 text-sm text-slate-600 line-clamp-3">{review.content}</p>
                                                 </TableCell>
                                                 <TableCell className="hidden md:table-cell text-sm">
-                                                    {tour ? <Link to={`/tour/${tour._id}`} target="_blank" className="hover:text-brand-orange line-clamp-2">{tour.title}</Link> : <span className="text-muted-foreground">Tour removed</span>}
+                                                    {tour ? <Link to={tourPath(tour)} target="_blank" className="hover:text-brand-orange line-clamp-2">{tour.title}</Link> : <span className="text-muted-foreground">Tour removed</span>}
                                                 </TableCell>
                                                 <TableCell className="hidden sm:table-cell text-sm text-muted-foreground whitespace-nowrap">{format(new Date(review.createdAt), 'd MMM yyyy')}</TableCell>
                                                 <TableCell className="text-right">

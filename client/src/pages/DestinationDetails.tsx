@@ -118,7 +118,7 @@ export const DestinationDetails = () => {
                             </Link>
 
                             <div className="flex flex-wrap items-center gap-2 mb-4">
-                                <span className="inline-flex items-center gap-1.5 bg-brand-orange text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
+                                <span className="inline-flex items-center gap-1.5 bg-brand-orange-deep text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
                                     <MapPin className="w-3.5 h-3.5" /> {destination.country}
                                 </span>
                                 <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
@@ -317,7 +317,7 @@ const InfoRow = ({ icon: Icon, label, value, starred }: { icon: typeof Compass; 
 
 const HeroStat = ({ icon: Icon, value, label, starred }: { icon: typeof Compass; value: string; label: string; starred?: boolean }) => (
     <div className="flex items-center gap-2.5 bg-black/30 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 shadow-lg">
-        <Icon className={`w-5 h-5 ${starred ? "text-yellow-400 fill-yellow-400" : "text-brand-orange"}`} />
+        <Icon className={`w-5 h-5 ${starred ? "text-yellow-400 fill-yellow-400" : "text-brand-orange-bright"}`} />
         <div className="text-left leading-tight">
             <p className="text-white font-bold text-sm">{value}</p>
             <p className="text-white/70 text-[11px] uppercase tracking-wide">{label}</p>

@@ -16,7 +16,7 @@ export const HotelCard = ({ offer, to }: { offer: HotelOffer; to: string }) => {
                     <div className="w-full h-full rounded-[1.5rem] overflow-hidden relative">
                         <Image src={hotel.image} alt={hotel.name} className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-110" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/20" />
-                        <span className="absolute top-4 left-4 rounded-full bg-brand-orange text-white text-[11px] font-bold px-3 py-1.5">{hotel.tag}</span>
+                        <span className="absolute top-4 left-4 rounded-full bg-brand-orange-deep text-white text-[11px] font-bold px-3 py-1.5">{hotel.tag}</span>
                         <span className="absolute bottom-4 left-4 rounded-full bg-white/95 backdrop-blur-md text-brand-blue text-xs font-bold px-3 py-1.5 shadow-md">
                             {offer.nights} {offer.nights === 1 ? 'night' : 'nights'}
                         </span>

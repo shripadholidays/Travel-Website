@@ -23,6 +23,7 @@ import {
 import { useDebounced } from "@/hooks/use-debounced";
 import { TOUR_STATUS, money, type TourStatus } from "@/lib/tour-status";
 import type { Tour } from "@/types";
+import { tourPath } from "@/lib/seo";
 
 const SORTS = [
     { id: "updated", label: "Recently edited" },
@@ -305,7 +306,7 @@ export const AdminTours = () => {
                                                                 <Link to={`/office-bsbk03k/tours/${tour._id}/edit`}><Pencil className="w-4 h-4 mr-2" /> Edit</Link>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem asChild>
-                                                                <a href={`/tour/${tour._id}`} target="_blank" rel="noopener noreferrer">
+                                                                <a href={tourPath(tour)} target="_blank" rel="noopener noreferrer">
                                                                     <Eye className="w-4 h-4 mr-2" /> {tour.status === "active" ? "View on site" : "Preview"}
                                                                 </a>
                                                             </DropdownMenuItem>

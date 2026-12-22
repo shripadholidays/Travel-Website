@@ -18,6 +18,7 @@ import { useTourModal } from "@/hooks/use-tour-modal";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { cn } from "@/lib/utils";
 import type { Tour } from "@/types";
+import { tourPath } from "@/lib/seo";
 
 /**
  * Tour quick view: opens over the current page when a trip card is clicked.
@@ -182,7 +183,7 @@ const QuickViewBody = ({ id, preview, scrollRef }: { id: string; preview?: Tour;
                 <div className="absolute bottom-0 inset-x-0 p-6 sm:p-8">
                     <div className="flex flex-wrap gap-2 mb-3">
                         {(tour.categories ?? []).slice(0, 3).map((tag) => (
-                            <span key={tag} className="px-3 py-1 bg-brand-orange text-white text-[10px] font-bold rounded-full uppercase tracking-wider">
+                            <span key={tag} className="px-3 py-1 bg-brand-orange-deep text-white text-[10px] font-bold rounded-full uppercase tracking-wider">
                                 {tag}
                             </span>
                         ))}
@@ -264,7 +265,7 @@ const QuickViewBody = ({ id, preview, scrollRef }: { id: string; preview?: Tour;
                     <div className="lg:sticky space-y-4" style={{ top: BAR_HEIGHT + 20 }}>
                         <TourBookingPanel tour={tour} booking={booking} actions={actions} compact />
                         <Link
-                            to={`/tour/${tour._id}`}
+                            to={tourPath(tour)}
                             className="group flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-brand-blue hover:text-brand-orange transition-colors py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
                         >
                             Open full page with map <ArrowUpRight className="w-4 h-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

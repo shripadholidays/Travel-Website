@@ -91,7 +91,7 @@ export const BlogDetails = () => {
                     <div className="mt-auto pb-10">
                         <div className="container mx-auto px-4 max-w-4xl">
                             {blog.tags?.[0] && (
-                                <span className="inline-block bg-brand-orange text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">
+                                <span className="inline-block bg-brand-orange-deep text-white text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">
                                     {blog.tags[0]}
                                 </span>
                             )}
