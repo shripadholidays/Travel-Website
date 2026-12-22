@@ -7,7 +7,9 @@ const Booking = require('../models/Booking');
 const Payment = require('../models/Payment');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
+const config = require('../config');
 const { applyMarkup } = require('../providers/pricing');
+const { isEmail, EMAIL_MESSAGE } = require('../utils/email-address');
 const { withTimeout } = require('../providers/errors');
 const { toPublicOffer, sendProviderError } = require('../providers/public');
 const { getMarkupPct, isKindEnabled, enabledKinds } = require('../services/travel-config');
@@ -60,6 +62,10 @@ exports.createOrder = async (req, res) => {
         if (!KINDS.includes(kind)) return ResponseHandler.fail(res, 400, 'Unknown booking type.');
         if (!offerId) return ResponseHandler.fail(res, 400, 'An offer is required.');
         if (!contact?.email) return ResponseHandler.fail(res, 400, 'A contact email is required.');
+        if (!isEmail(contact.email)) return ResponseHandler.fail(res, 400, EMAIL_MESSAGE);
+
+        const gateway = await payments.active();
+        if (!gateway && !config.payments.confirmWithoutGateway) return ResponseHandler.fail(res, 503, 'Online payment is not available right now. Please contact us to book.');
 
         const provider = getProvider(kind);
         const offer = await withTimeout(provider.getOffer(offerId));
@@ -98,7 +104,6 @@ exports.createOrder = async (req, res) => {
             charge,
         });
 
-        const gateway = await payments.active();
         if (!gateway) {
             // No payment gateway configured (local dev): book straight away.
             await finalizeOrder(order);
@@ -159,7 +164,7 @@ exports.confirmOrder = async (req, res) => {
             return ResponseHandler.success(res, { order: TravelOrder.toPublic(await TravelOrder.findById(order._id)) });
         }
         // An order is only pending without a payment when no gateway was set up at checkout
-        if (await payments.active()) return ResponseHandler.fail(res, 400, 'Payment not completed');
+        if (!config.payments.confirmWithoutGateway || await payments.active()) return ResponseHandler.fail(res, 400, 'Payment not completed');
 
         await finalizeOrder(order);
         return ResponseHandler.success(res, { order: TravelOrder.toPublic(order) });

@@ -1,6 +1,6 @@
 const { all, run } = require('../db');
 const { isId } = require('../db/ids');
-const { Where, containsAny, wordMatch, populate } = require('../db/sql');
+const { Where, containsAny, wordMatch, populate, paging } = require('../db/sql');
 const { validationText } = require('../db/errors');
 const TravelDestination = require('../models/TravelDestination');
 const Destination = require('../models/Destination');
@@ -64,6 +64,9 @@ exports.getTours = async (req, res) => {
         } = req.query;
 
         const where = new Where();
+        // A filter that isn't a real number or date is ignored, like an empty one
+        const isNumber = (v) => v && Number.isFinite(Number(v));
+        const isDate = (v) => v && !Number.isNaN(new Date(v).getTime());
 
         if (category) {
             const list = csv(category);
@@ -76,17 +79,17 @@ exports.getTours = async (req, res) => {
             where.add(sql, ...args);
         }
         // Price filters arrive in USD (or ?priceCurrency=) and are compared on the USD price index
-        if (minPrice || maxPrice) {
+        if (isNumber(minPrice) || isNumber(maxPrice)) {
             const { rates } = await getCurrencyConfig();
             const from = isSupported(req.query.priceCurrency) ? String(req.query.priceCurrency).toUpperCase() : 'USD';
-            if (minPrice) where.add('price_usd >= ?', convert(Number(minPrice), from, 'USD', rates));
-            if (maxPrice) where.add('price_usd <= ?', convert(Number(maxPrice), from, 'USD', rates));
+            if (isNumber(minPrice)) where.add('price_usd >= ?', convert(Number(minPrice), from, 'USD', rates));
+            if (isNumber(maxPrice)) where.add('price_usd <= ?', convert(Number(maxPrice), from, 'USD', rates));
         }
-        if (minDays) where.add('duration_days >= ?', Number(minDays));
-        if (maxDays) where.add('duration_days <= ?', Number(maxDays));
-        if (minRating) where.add('reviews_rating >= ?', Number(minRating));
-        if (validFrom) where.add('validity >= ?', new Date(validFrom).toISOString());
-        if (validTo) where.add('validity <= ?', new Date(validTo).toISOString());
+        if (isNumber(minDays)) where.add('duration_days >= ?', Number(minDays));
+        if (isNumber(maxDays)) where.add('duration_days <= ?', Number(maxDays));
+        if (isNumber(minRating)) where.add('reviews_rating >= ?', Number(minRating));
+        if (isDate(validFrom)) where.add('validity >= ?', new Date(validFrom).toISOString());
+        if (isDate(validTo)) where.add('validity <= ?', new Date(validTo).toISOString());
         if (search) addSearch(where, search);
         // Specific tours by id (e.g. a visitor's recently viewed list), always with current data
         if (req.query.ids) where.in('id', csv(req.query.ids).filter(isId).slice(0, 50));
@@ -105,8 +108,7 @@ exports.getTours = async (req, res) => {
         if (!admin) where.add("status = 'active'");
         else if (status && status !== 'all') where.add('status = ?', status);
 
-        const pageNum = Math.max(1, Number(page) || 1);
-        const limitNum = Math.max(1, Number(limit) || config.pagination.defaultLimit);
+        const { page: pageNum, limit: limitNum } = paging({ page, limit }, config.pagination.defaultLimit, 1000);
         const [tours, total] = await Promise.all([
             TravelDestination.find({ where: where.sql, args: where.args, order: SORTS[sortParam] || DEFAULT_SORT, limit: limitNum, offset: (pageNum - 1) * limitNum }),
             TravelDestination.count(where.sql, where.args),

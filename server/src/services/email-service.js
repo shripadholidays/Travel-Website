@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const logger = require('../utils/logger');
+const { maskEmail } = require('../utils/redact');
 const config = require('../config');
 
 const { host, port, secure, user, apiKey, fromName, fromAddress, replyTo, brandColor, accentColor, copyrightYear, adminNotifyAddress } = config.email;
@@ -38,15 +39,15 @@ if (apiKey && apiKey.startsWith('re_')) {
 
 const sendEmail = async (mailOptions) => {
     if (!transporter) {
-        logger.info('Email service not configured, skipping email', { to: mailOptions.to, subject: mailOptions.subject });
+        logger.info('Email service not configured, skipping email', { to: maskEmail(mailOptions.to), subject: mailOptions.subject });
         return null;
     }
     try {
         const info = await transporter.sendMail({ from: `"${fromName}" <${fromAddress}>`, ...(replyTo && { replyTo }), ...mailOptions });
-        logger.info('Email sent successfully', { messageId: info.messageId, to: mailOptions.to });
+        logger.info('Email sent successfully', { messageId: info.messageId, to: maskEmail(mailOptions.to) });
         return info;
     } catch (error) {
-        logger.error('Error sending email', { error: error.message, to: mailOptions.to });
+        logger.error('Error sending email', { error: error.message, to: maskEmail(mailOptions.to) });
         return null;
     }
 };

@@ -62,7 +62,7 @@ router.put('/trip-builder', can(P.CATALOG), activity('trip builder', () => ({ la
 
 // Inquiries
 router.get('/inquiries', can(P.COMMUNITY), getInquiries);
-router.patch('/inquiries/:id', can(P.COMMUNITY), updateInquiryStatus);
+router.patch('/inquiries/:id', can(P.COMMUNITY), activity('inquiry', (req) => ({ action: 'status', detail: `status: ${req.body?.status}` })), updateInquiryStatus);
 
 // Newsletter subscribers
 router.get('/subscribers', can(P.MARKETING), getSubscribers);

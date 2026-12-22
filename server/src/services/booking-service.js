@@ -68,7 +68,7 @@ async function priceBooking({ tour, numberOfTravelers, addons = [], couponCode, 
     const unitPrice = convert(picked.unitPrice, tourCurrency, pay, rates);
 
     const names = [...new Set((addons || []).map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean))];
-    const unknown = names.filter((n) => !(n in ADDON_CATALOG));
+    const unknown = names.filter((n) => !Object.hasOwn(ADDON_CATALOG, n));
     if (unknown.length) throw new BookingError(400, `Unknown add-on: ${unknown.join(', ')}`);
     const pricedAddons = names.map((name) => ({ name, price: convert(ADDON_CATALOG[name], 'USD', pay, rates) }));
 
@@ -110,8 +110,13 @@ function describeChoice(choice) {
 /** Marks a pending booking confirmed, uses up its coupon and emails the traveller. Idempotent. */
 async function confirmBooking(booking) {
     if (booking.status !== 'pending') return booking;
+    // The gateway and the browser can report the same payment at the same moment: only one gets to confirm it
+    const won = await Booking.setWhere({ status: 'confirmed' }, "id = ? AND status = 'pending'", [booking._id]);
+    if (!won) {
+        booking.status = (await Booking.findById(booking._id))?.status ?? booking.status;
+        return booking;
+    }
     booking.status = 'confirmed';
-    await Booking.save(booking);
 
     if (booking.coupon?.code) await Coupon.changeUses(booking.coupon.code, 1);
 

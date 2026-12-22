@@ -45,7 +45,7 @@ export function useCreateBooking() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (data: CreateBookingPayload) =>
-            api.post<{ booking: Booking; checkout?: PaymentCheckout | null }>('/bookings', data),
+            api.post<{ booking: Booking; checkout?: PaymentCheckout | null; awaitingTeam?: boolean }>('/bookings', data),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bookings'] }),
     });
 }

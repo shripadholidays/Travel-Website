@@ -1,3 +1,4 @@
+import { csvCell } from '@/lib/csv';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { PageHeader, SearchField, TableFooter } from '@/components/admin/AdminUI';
@@ -38,7 +39,7 @@ function useDeleteSubscriber() {
 }
 
 function exportCsv(subscribers: Subscriber[]) {
-    const rows = ['Email,Subscribed on', ...subscribers.map(s => `"${s.email.replace(/"/g, '""')}",${(s.subscribedAt || s.createdAt).slice(0, 10)}`)];
+    const rows = ['Email,Subscribed on', ...subscribers.map(s => `${csvCell(s.email)},${(s.subscribedAt || s.createdAt).slice(0, 10)}`)];
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

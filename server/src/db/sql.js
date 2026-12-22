@@ -63,8 +63,8 @@ const jsonHas = (column) => `EXISTS (SELECT 1 FROM json_each(${column}) WHERE js
 
 /** Pagination numbers from a request. */
 function paging(query, fallback, max = 200) {
-    const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.min(max, Math.max(1, Number(query.limit) || fallback));
+    const page = Math.min(1_000_000, Math.max(1, Math.floor(Number(query.page)) || 1));
+    const limit = Math.min(max, Math.max(1, Math.floor(Number(query.limit)) || fallback));
     return { page, limit, offset: (page - 1) * limit };
 }
 const pageInfo = (total, { page, limit }) => ({ total, page, limit, pages: Math.ceil(total / limit) });

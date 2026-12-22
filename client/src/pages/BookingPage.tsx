@@ -89,6 +89,8 @@ export const BookingPage = () => {
     const [checkout, setCheckout] = useState<PaymentCheckout | null>(null);
     const [bookingId, setBookingId] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    // Online payment is not set up: the team confirms the trip and arranges payment
+    const [awaitingTeam, setAwaitingTeam] = useState(false);
     const [couponCode, setCouponCode] = useState("");
     const [appliedCoupon, setAppliedCoupon] = useState<ValidatedCoupon | null>(null);
     const [couponError, setCouponError] = useState("");
@@ -203,6 +205,9 @@ export const BookingPage = () => {
             if (result.checkout) {
                 // The payment form for the gateway in use (Razorpay's window opens straight away)
                 setCheckout(result.checkout);
+            } else if (result.awaitingTeam) {
+                setAwaitingTeam(true);
+                setCurrentStep(3);
             } else if (result.booking.status === 'confirmed') {
                 setCurrentStep(3);
                 toast.success("Booking confirmed!");
@@ -523,11 +528,13 @@ export const BookingPage = () => {
                                 className="text-center py-12"
                             >
                                 <Mascot size={120} motion="rise" label className="mx-auto mb-6" />
-                                <h2 className="text-3xl font-bold font-display mb-4">You're Booked!</h2>
-                                <p className="text-muted-foreground mb-2 text-lg">Your journey begins now.</p>
+                                <h2 className="text-3xl font-bold font-display mb-4">{awaitingTeam ? "We have your request" : "You're Booked!"}</h2>
+                                <p className="text-muted-foreground mb-2 text-lg">{awaitingTeam ? "Nothing has been charged yet." : "Your journey begins now."}</p>
                                 <p className="text-muted-foreground mb-8">
-                                    We'll email your confirmation to {contactInfo.email}.
-                                    {confirmed && (confirmed.paymentPlan === 'advance' && (confirmed.balanceAmount ?? 0) > 0
+                                    {awaitingTeam
+                                        ? <>Our team will contact you at {contactInfo.email} to confirm your trip and arrange payment.</>
+                                        : <>We'll email your confirmation to {contactInfo.email}.</>}
+                                    {confirmed && !awaitingTeam && (confirmed.paymentPlan === 'advance' && (confirmed.balanceAmount ?? 0) > 0
                                         ? <> Paid now: <span className="font-semibold text-brand-blue">{formatMoney(confirmed.advanceAmount ?? 0, confirmed.currency)}</span>. Please keep <span className="font-semibold text-brand-blue">{formatMoney(confirmed.balanceAmount ?? 0, confirmed.currency)}</span> ready in cash for the day your trip starts.</>
                                         : <> Total charged: <span className="font-semibold text-brand-blue">{formatMoney(confirmed.totalAmount, confirmed.currency)}</span>.</>)}
                                 </p>

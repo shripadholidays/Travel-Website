@@ -10,6 +10,8 @@ const config = require('./config');
 const ResponseHandler = require('./utils/response-handler');
 const { ping } = require('./db');
 const logger = require('./utils/logger');
+const { redactUrl } = require('./utils/redact');
+const sameSite = require('./middlewares/same-site');
 const mockAuth = require('./middlewares/mock-auth');
 const { apiLimiter, authLimiter } = require('./middlewares/rate-limit');
 const rebuildSite = require('./middlewares/rebuild-site');
@@ -82,6 +84,7 @@ const accessLogStream = fs.createWriteStream(
     { flags: 'a' }
 );
 morgan.token('worker', (req) => req.workerId);
+morgan.token('url', (req) => redactUrl(req.originalUrl || req.url));
 
 app.use(morgan(
     ':method :url :status :res[content-length] - :response-time ms [pid :worker]',
@@ -108,7 +111,12 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.urlencoded({ extended: true }));
+// Security headers and limits come before anything is read from the request
+app.use(helmet());
+app.use('/api/', apiLimiter);
+app.use('/api/v1/auth', authLimiter);
+app.use('/api/', sameSite(allowedOrigins));
+// Only JSON is read: plain web forms (which any website can send) are ignored
 // A built trip (with its day plans) and the trip builder's price list are bigger than other requests
 app.post('/api/v1/custom-trips', express.json({ limit: '64kb' }));
 app.put('/api/v1/admin/trip-builder', express.json({ limit: '512kb' }));
@@ -116,11 +124,7 @@ app.put('/api/v1/admin/trip-builder', express.json({ limit: '512kb' }));
 app.use(require('./middlewares/request-timeout')(25_000, { slowPaths: ['/api/v1/upload', '/api/v1/payments', '/api/v1/flights', '/api/v1/hotels', '/api/v1/tours/bulk'] }));
 app.use(express.json({ limit: config.app.bodyLimit }));
 app.use(cookieParser());
-app.use(helmet());
 
-// Rate limiting
-app.use('/api/', apiLimiter);
-app.use('/api/v1/auth', authLimiter);
 
 // Sign-in is a signed cookie (email/password JWT or a Google ID token) checked per request, so no server sessions
 if (config.mock.enabled) app.use(mockAuth);
@@ -186,7 +190,12 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-    logger.error('Unhandled error', { error: err.message, stack: err.stack, url: req.originalUrl });
+    if (res.headersSent) return next(err);
+    // Broken JSON, a body that is too big, a malformed address: the sender's mistake, not a server error
+    if (err.status >= 400 && err.status < 500) {
+        return ResponseHandler.fail(res, err.status, err.status === 413 ? 'That is too much text to send at once.' : 'We could not read that request.');
+    }
+    logger.error('Unhandled error', { error: err.message, stack: err.stack, url: redactUrl(req.originalUrl) });
     ResponseHandler.error(res, 500, 'Something went wrong!');
 });
 

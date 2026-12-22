@@ -1,3 +1,4 @@
+import { csvCell } from '@/lib/csv';
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -117,7 +118,7 @@ export const AdminBookings = () => {
                 `${b.contactInfo.firstName} ${b.contactInfo.lastName}`, b.contactInfo.email, b.contactInfo.phone,
                 tourOf(b)?.title ?? "", format(new Date(b.travelDate), "yyyy-MM-dd"), b.numberOfTravelers, describePackageChoice(b.packageChoice),
                 (b.addons ?? []).map((a) => a.name).join("; "), b.coupon?.code ?? "", b.currency || "USD", b.totalAmount, b.refundedAmount ?? "", STATUS[b.status].label,
-            ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+            ].map(csvCell).join(","));
             const url = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" }));
             const a = document.createElement("a");
             a.href = url;

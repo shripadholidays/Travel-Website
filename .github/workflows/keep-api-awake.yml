@@ -9,6 +9,9 @@ on:
     - cron: '*/10 * * * *'
   workflow_dispatch:
 
+# Only calls a web address, so it needs no access to the repository
+permissions: {}
+
 jobs:
   ping:
     # Only on the public repo, where Actions minutes are free. The private copy skips it at no cost.

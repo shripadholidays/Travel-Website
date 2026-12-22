@@ -1,4 +1,4 @@
-const { Where, containsAny, jsonHas, populate } = require('../db/sql');
+const { Where, containsAny, jsonHas, populate, paging, pageInfo } = require('../db/sql');
 const { isDuplicate, validationText } = require('../db/errors');
 const BlogPost = require('../models/BlogPost');
 const User = require('../models/User');
@@ -23,7 +23,8 @@ const STAFF_STATUSES = ['draft', 'pending', 'published', 'rejected'];
 // GET /blog
 exports.getPosts = async (req, res) => {
     try {
-        const { page = 1, limit = config.pagination.defaultLimit, tag, search, status } = req.query;
+        const { page, limit, offset } = paging(req.query, config.pagination.defaultLimit, 1000);
+        const { tag, search, status } = req.query;
         const where = new Where();
 
         // Travellers only ever see published articles; staff can filter by status
@@ -40,7 +41,7 @@ exports.getPosts = async (req, res) => {
             BlogPost.find({
                 where: where.sql, args: where.args,
                 order: shown === 'published' ? 'published_at DESC, created_at DESC' : 'created_at DESC',
-                limit: Number(limit), offset: (Number(page) - 1) * Number(limit),
+                limit, offset,
             }),
             BlogPost.count(where.sql, where.args),
         ]);
@@ -48,7 +49,7 @@ exports.getPosts = async (req, res) => {
 
         return ResponseHandler.success(res, {
             posts,
-            pagination: { total, page: Number(page), limit: Number(limit), pages: Math.ceil(total / Number(limit)) }
+            pagination: pageInfo(total, { page, limit })
         }, 'Posts fetched successfully');
     } catch (err) {
         logger.error('Error fetching blog posts', { error: err.message });

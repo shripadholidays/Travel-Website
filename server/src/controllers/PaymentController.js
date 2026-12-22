@@ -6,6 +6,7 @@ const { paymentCaptured, paymentFailed } = require('../services/payment-events')
 const { confirmBooking } = require('../services/booking-service');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
+const config = require('../config');
 
 // POST /payments/webhook — one URL for both gateways, told apart by their signature header.
 // Razorpay: events payment.captured, order.paid, payment.failed (header X-Razorpay-Signature).
@@ -65,7 +66,7 @@ exports.confirmPayment = async (req, res) => {
             return ResponseHandler.success(res, { booking: await Booking.findById(booking._id) }, 'Payment confirmed successfully');
         }
         // A booking is only pending without a payment when no gateway was set up at checkout
-        if (await payments.active()) return ResponseHandler.fail(res, 400, 'Payment not completed');
+        if (!config.payments.confirmWithoutGateway || await payments.active()) return ResponseHandler.fail(res, 400, 'Payment not completed');
 
         await confirmBooking(booking);
         return ResponseHandler.success(res, { booking }, 'Payment confirmed successfully');

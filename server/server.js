@@ -22,6 +22,10 @@ const server = app.listen(PORT, () => {
         db.connect();
         await db.ping(10_000);
         await migrate();
+        // Copies kept for "Undo" are only needed for two minutes
+        const purge = () => db.run('DELETE FROM undo_log WHERE expires_at < ?', [new Date().toISOString()]).catch(() => {});
+        purge();
+        setInterval(purge, 60 * 60_000).unref();
         // Older tours get their readable address (/tour/<slug>); never blocks start-up
         await ensureTourSlugs().catch((err) => logger.error('Tour addresses not filled', { error: err.message }));
         logger.info(`Database ready (${config.db.url.startsWith('file:') ? config.db.url : 'Turso'})`);

@@ -3,9 +3,11 @@ const UserInquiry = require('../models/UserInquiry');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
 const { sendInquiryAcknowledgment, sendAdminAlert } = require('../services/email-service');
+const { isEmail, EMAIL_MESSAGE } = require('../utils/email-address');
 
 // Only the contact form's own fields; status and timestamps are never client-controlled.
 const FIELDS = ['fullName', 'email', 'phoneNumber', 'preferredTravelDate', 'numberOfTravelers', 'message', 'topic', 'context', 'source'];
+const MAX_LENGTH = { fullName: 120, phoneNumber: 40, message: 5000 };
 
 /**
  * Handles the creation of a new user inquiry.
@@ -16,6 +18,10 @@ exports.createInquiry = async (req, res) => {
     try {
         const data = Object.fromEntries(FIELDS.filter((f) => req.body?.[f] !== undefined).map((f) => [f, req.body[f]]));
         if (!data.preferredTravelDate) delete data.preferredTravelDate;
+        if (data.email && !isEmail(data.email)) return ResponseHandler.fail(res, 400, EMAIL_MESSAGE);
+        if (data.email) data.email = data.email.trim();
+        const tooLong = Object.entries(MAX_LENGTH).find(([field, max]) => String(data[field] ?? '').length > max);
+        if (tooLong) return ResponseHandler.fail(res, 400, `Please keep the ${tooLong[0] === 'fullName' ? 'name' : tooLong[0] === 'phoneNumber' ? 'phone number' : 'message'} under ${tooLong[1]} characters.`);
         // Without trip details, the message is the only thing the team has to go on
         if (data.topic && data.topic !== 'trip' && !String(data.message || '').trim()) {
             return ResponseHandler.fail(res, 400, 'Please tell us how we can help.');

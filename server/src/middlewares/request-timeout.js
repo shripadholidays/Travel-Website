@@ -1,5 +1,6 @@
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
+const { redactUrl } = require('../utils/redact');
 
 /**
  * Answers any request that is still unanswered after `ms` with a 503, so no request
@@ -10,7 +11,7 @@ module.exports = function requestTimeout(ms = 25_000, { slowPaths = [], slowMs =
         const limit = slowPaths.some((p) => req.originalUrl.startsWith(p)) ? slowMs : ms;
         const timer = setTimeout(() => {
             if (res.headersSent) return;
-            logger.warn('Request took too long', { method: req.method, url: req.originalUrl, ms: limit });
+            logger.warn('Request took too long', { method: req.method, url: redactUrl(req.originalUrl), ms: limit });
             ResponseHandler.fail(res, 503, 'This is taking too long. Please try again in a moment.');
         }, limit);
         const clear = () => clearTimeout(timer);
