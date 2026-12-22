@@ -12,6 +12,8 @@ const { port: PORT } = config.app;
 // Listen straight away so the host sees a running server even if the database is slow to answer.
 // The database is then checked and migrated in the background, retrying instead of quitting:
 // quitting on one slow answer would leave the host restarting a server that never comes up.
+const { ensureTourSlugs } = require('./src/services/tour-slugs');
+
 const server = app.listen(PORT, () => {
     logger.info(`Server running on http://localhost:${PORT}`);
 });
@@ -24,6 +26,8 @@ const server = app.listen(PORT, () => {
         const purge = () => db.run('DELETE FROM undo_log WHERE expires_at < ?', [new Date().toISOString()]).catch(() => {});
         purge();
         setInterval(purge, 60 * 60_000).unref();
+        // Older tours get their readable address (/tour/<slug>); never blocks start-up
+        await ensureTourSlugs().catch((err) => logger.error('Tour addresses not filled', { error: err.message }));
         logger.info(`Database ready (${config.db.url.startsWith('file:') ? config.db.url : 'Turso'})`);
     } catch (err) {
         const wait = Math.min(30_000, 2_000 * attempt);

@@ -151,7 +151,7 @@ export const SearchPage = () => {
                     </div>
                     <h2 className="text-lg font-display font-bold text-brand-blue">Filters</h2>
                     {activeFilterCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-bold rounded-full bg-brand-orange text-white">
+                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-xs font-bold rounded-full bg-brand-orange-deep text-white">
                             {activeFilterCount}
                         </span>
                     )}
@@ -354,7 +354,7 @@ export const SearchPage = () => {
                         {showFilters ? <X className="w-4 h-4 mr-2" /> : <SlidersHorizontal className="w-4 h-4 mr-2" />}
                         {showFilters ? 'Hide Filters' : 'Filters'}
                         {activeFilterCount > 0 && (
-                            <span className="ml-2 bg-brand-orange text-white text-xs rounded-full px-2 py-0.5">
+                            <span className="ml-2 bg-brand-orange-deep text-white text-xs rounded-full px-2 py-0.5">
                                 {activeFilterCount}
                             </span>
                         )}

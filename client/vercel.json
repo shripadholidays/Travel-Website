@@ -3,16 +3,46 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/tour/:id", "destination": "/spa" },
-    { "source": "/destinations/:slug", "destination": "/spa" },
-    { "source": "/collections/:slug", "destination": "/spa" },
-    { "source": "/blog/:slug", "destination": "/spa" },
-    { "source": "/(flights|hotels|login|register|forgot-password|dashboard|book|write-article)", "destination": "/spa" },
-    { "source": "/hotels/:id", "destination": "/spa" },
-    { "source": "/(reset-password|verify-email|bookings)/:token", "destination": "/spa" },
-    { "source": "/checkout/:path*", "destination": "/spa" },
-    { "source": "/office-bsbk03k", "destination": "/spa" },
-    { "source": "/office-bsbk03k/:path*", "destination": "/spa" }
+    {
+      "source": "/tour/:id",
+      "destination": "/spa"
+    },
+    {
+      "source": "/destinations/:slug",
+      "destination": "/spa"
+    },
+    {
+      "source": "/collections/:slug",
+      "destination": "/spa"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/spa"
+    },
+    {
+      "source": "/(flights|hotels|login|register|forgot-password|dashboard|book|write-article)",
+      "destination": "/spa"
+    },
+    {
+      "source": "/hotels/:id",
+      "destination": "/spa"
+    },
+    {
+      "source": "/(reset-password|verify-email|bookings)/:token",
+      "destination": "/spa"
+    },
+    {
+      "source": "/checkout/:path*",
+      "destination": "/spa"
+    },
+    {
+      "source": "/office-bsbk03k",
+      "destination": "/spa"
+    },
+    {
+      "source": "/office-bsbk03k/:path*",
+      "destination": "/spa"
+    }
   ],
   "headers": [
     {
@@ -46,7 +76,12 @@
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/(reset-password|verify-email)/:token",
@@ -57,12 +92,239 @@
     },
     {
       "source": "/(spa|404)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     },
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/tour/6adf8a92c89d0a9c655d6488",
+      "destination": "/tour/amritsar-dharamshala-dalhousie-chamba-and-khajjiar",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a945c09acafe77692d9",
+      "destination": "/tour/andaman-islands",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a954892d6497ac79e30",
+      "destination": "/tour/bali-romantic-escape",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a952eb5e464b9fb05bf",
+      "destination": "/tour/bhutan-last-shangri-la",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a92f6d4163b125063f1",
+      "destination": "/tour/chandigarh-shimla-and-manali",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9353d458dae7dc29ce",
+      "destination": "/tour/char-dham-yatra-complete-pilgrimage",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95417a8432ff884a4c",
+      "destination": "/tour/darjeeling-and-sikkim",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a92cf6fb4f0efe2b266",
+      "destination": "/tour/delhi-agra-mathura-and-vrindavan",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a92560fc17622f47dd4",
+      "destination": "/tour/dharamshala-dalhousie-chamba-and-khajjiar",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95c63057d1b91accac",
+      "destination": "/tour/dubai-and-abu-dhabi",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9437c5ee5921f71f93",
+      "destination": "/tour/dwarka-bet-dwarka-somnath-and-dev",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9415474ae41278610d",
+      "destination": "/tour/goa-beach-escape",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95a2f4b3d585456b54",
+      "destination": "/tour/hampi-badami-and-gokarna",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a93842acad7ec66102b",
+      "destination": "/tour/jaipur-ajmer-and-pushkar",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a93a6c0120cdb03f7e0",
+      "destination": "/tour/jaipur-ajmer-pushkar-salasar-balaji-and-khatu-shyam",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9338993f447ab6ddc3",
+      "destination": "/tour/jaipur-ajmer-pushkar-salasar-khatu-shyam-and-mehandipur-balaji",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a93c236d3a50c3d5bff",
+      "destination": "/tour/jodhpur-and-jaisalmer-royal-desert",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a92106421baf632a6fb",
+      "destination": "/tour/kashmir-and-vaishno-devi-pilgrimage",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a925c18edbd88e8db19",
+      "destination": "/tour/kashmir-paradise-on-earth",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a94a9a22b93c6c56dfa",
+      "destination": "/tour/kerala-complete-gods-own-country",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a94777f9794f4c62e1e",
+      "destination": "/tour/kerala-extended-the-complete-circuit",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9338039da7a1c90641",
+      "destination": "/tour/kutch-rann-of-kutch",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a92971db00cec7d109f",
+      "destination": "/tour/leh-ladakh-adventure",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a943d6c97325545c274",
+      "destination": "/tour/mahabaleshwar",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95d50f85a37fc301ce",
+      "destination": "/tour/malaysia-truly-asia",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95bc4ef1ca6adb788f",
+      "destination": "/tour/meghalaya-and-assam-northeast-magic",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9430773e199e07db82",
+      "destination": "/tour/mumbai-lonavala-and-khandala",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a93e65e4c70ed930823",
+      "destination": "/tour/nainital-almora-and-ranikhet",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a939720411edf4c2d2f",
+      "destination": "/tour/nainital-almora-ranikhet-and-jim-corbett",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9535bd27255ba350a6",
+      "destination": "/tour/nepal-himalayas-and-spirituality",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9595abbef7c205f429",
+      "destination": "/tour/ooty-coorg-and-mysore",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a94bd3c29c1e916d093",
+      "destination": "/tour/rameswaram-kanyakumari-and-kodaikanal",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a936eb31c599ae717c5",
+      "destination": "/tour/rishikesh-haridwar-mussoorie-and-dehradun",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a924f3ddcf5bbfeab23",
+      "destination": "/tour/shimla-and-manali",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95cd1db79a902d07ab",
+      "destination": "/tour/singapore-city-of-the-future",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a94df87554ee8b71e5a",
+      "destination": "/tour/spiti-valley-land-of-lamas",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9541e6eb0fdd217e3d",
+      "destination": "/tour/sri-lanka-pearl-of-the-indian-ocean",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a95dc73c97211156074",
+      "destination": "/tour/thailand-discovery",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a94b7c640ef8eb13086",
+      "destination": "/tour/trimbakeshwar-shani-shingnapur-shirdi-ajanta-ellora-and-bhimashankar",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a933cf0516a13daec3a",
+      "destination": "/tour/udaipur-and-mount-abu",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a93b70b27859914a977",
+      "destination": "/tour/udaipur-nathdwara-eklingi-charbhuja-and-chittorgarh",
+      "permanent": true
+    },
+    {
+      "source": "/tour/6adf8a9445041bfc44012199",
+      "destination": "/tour/varanasi-prayagraj-and-ayodhya",
+      "permanent": true
     }
   ]
 }

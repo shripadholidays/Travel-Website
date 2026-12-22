@@ -68,6 +68,12 @@ for (const file of files) {
     const page = path.relative(DIST, file).replace(/\\/g, '/');
     if (page === 'spa.html' || page === '404.html') continue;
     const html = await readFile(file, 'utf8');
+    // Forwarding pages for old tour links: only need to point at a real page
+    const forward = one(html, /<meta http-equiv="refresh" content="0; url=([^"]+)"/);
+    if (forward) {
+        if (!pagePaths.has(forward)) fail(page, `forwards to ${forward}, which has no page`);
+        continue;
+    }
     const pagePath = page === 'index.html' ? '/' : `/${page.replace(/\.html$/, '')}`;
 
     const titles = all(html, /<title>([^<]*)<\/title>/g);
@@ -146,6 +152,13 @@ const HERO = path.resolve(process.cwd(), 'public/images/hero');
 const heroFiles = (await readdir(HERO)).filter((f) => f.endsWith('.webp'));
 for (const f of heroFiles.filter((f) => !f.endsWith('-960.webp'))) {
     if (!heroFiles.includes(f.replace(/\.webp$/, '-960.webp'))) fail(`public/images/hero/${f}`, 'no 960px copy (-960.webp) for phones');
+}
+
+// Permanent redirects in vercel.json must land on real pages
+for (const r of (vercel as unknown as { redirects?: { source: string; destination: string }[] }).redirects ?? []) {
+    if (r.destination.startsWith('/') && !pagePaths.has(r.destination) && !servedByApp(r.destination)) {
+        fail('vercel.json', `redirect ${r.source} goes to ${r.destination}, which has no page`);
+    }
 }
 
 for (const url of sitemapUrls) {

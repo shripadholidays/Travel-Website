@@ -411,6 +411,19 @@ async function main() {
         await writeFile(file, renderDocument(template, headHtml(page, siteLd, page.jsonLd), shell(page.body, nav)));
     }
 
+    // Old tour links (/tour/<id>) forward to the readable address. vercel.json answers them with a
+    // permanent redirect; these small pages do the same on any other host.
+    for (const t of tours.filter((x) => x.slug && x.slug !== x._id)) {
+        const to = canonicalUrl(tourPath(t));
+        await writeFile(path.join(DIST, 'tour', `${t._id}.html`),
+            `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(t.title)}</title>`
+            + `<link rel="canonical" href="${esc(to)}"><meta http-equiv="refresh" content="0; url=${esc(tourPath(t))}">`
+            + `<script>location.replace(${JSON.stringify(tourPath(t))} + location.search + location.hash)</script></head>`
+            + `<body><p>This tour has moved to <a href="${esc(tourPath(t))}">${esc(to)}</a>.</p></body></html>\n`);
+    }
+    const redirects = tours.filter((x) => x.slug && x.slug !== x._id).map((x) => ({ source: `/tour/${x._id}`, destination: tourPath(x), permanent: true }));
+    await writeFile(path.join(DIST, 'tour-redirects.json'), `${JSON.stringify(redirects, null, 2)}\n`);
+
     // App shell for signed-in pages and anything newer than this build (pages set their own tags once loaded)
     await writeFile(path.join(DIST, 'spa.html'), renderDocument(template, headHtml(null, siteLd), ''));
     await writeFile(path.join(DIST, '404.html'), renderDocument(template, headHtml({ title: 'Page Not Found', path: '/404', noIndex: true }, siteLd), ''));

@@ -16,7 +16,7 @@ export const DestinationCard = ({ dest }: { dest: Destination }) => (
         />
 
         <div className="absolute bottom-6 left-6 z-30">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-orange bg-white/10 backdrop-blur-md px-2 py-1 rounded-full mb-2 inline-block">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-orange-bright bg-white/10 backdrop-blur-md px-2 py-1 rounded-full mb-2 inline-block">
                 {tourCountLabel(dest.tourCount)}
             </span>
             <h3 className="font-bold text-white text-xl leading-tight">

@@ -173,7 +173,10 @@ exports.getTourFacets = async (req, res) => {
 // GET /tours/:id
 exports.getTourById = async (req, res) => {
     try {
-        const tour = await TravelDestination.findById(req.params.id);
+        // A tour's readable address or its id (older links)
+        const tour = isId(req.params.id)
+            ? await TravelDestination.findById(req.params.id)
+            : await TravelDestination.findOne('slug = ?', [String(req.params.id).toLowerCase()]);
         // A draft or hidden tour does not exist for anyone but admins (who preview it)
         if (!tour || (tour.status !== 'active' && !canSeeAll(req.user))) {
             return ResponseHandler.fail(res, 404, 'Tour not found');
@@ -195,6 +198,8 @@ function normalizeTour(input = {}, { partial = false, baseCurrency = 'INR' } = {
     delete data._id;
     delete data.createdAt;
     delete data.updatedAt;
+    // The readable address is made by the server and never changes with the form
+    delete data.slug;
 
     // Codes only; a missing or unknown currency falls back to the site's base currency
     if ('currency' in data || !partial) {
@@ -341,6 +346,7 @@ exports.duplicateTour = async (req, res) => {
         const tour = await TravelDestination.insert({
             ...rest,
             title: `Copy of ${source.title}`,
+            slug: null, // a copy gets its own address
             status: 'draft',
             isFeatured: false,
             inclusions: strip(rest.inclusions),

@@ -79,7 +79,7 @@ export const Footer = () => {
                         <ul className="space-y-3 text-slate-400 text-sm">
                             {exploreLinks.map((link) => (
                                 <li key={link.path + link.label}>
-                                    <Link to={link.path} className="hover:text-brand-orange transition-colors">{link.label}</Link>
+                                    <Link to={link.path} className="hover:text-brand-orange-bright transition-colors">{link.label}</Link>
                                 </li>
                             ))}
                         </ul>
@@ -91,7 +91,7 @@ export const Footer = () => {
                         <ul className="space-y-3 text-slate-400 text-sm">
                             {companyLinks.map((link) => (
                                 <li key={link.path + link.label}>
-                                    <Link to={link.path} className="hover:text-brand-orange transition-colors">{link.label}</Link>
+                                    <Link to={link.path} className="hover:text-brand-orange-bright transition-colors">{link.label}</Link>
                                 </li>
                             ))}
                         </ul>
@@ -103,26 +103,26 @@ export const Footer = () => {
                         <ul className="space-y-4 text-slate-400 text-sm mb-6">
                             {address && (
                                 <li className="flex items-start gap-3">
-                                    <MapPin className="w-5 h-5 text-brand-orange shrink-0" />
+                                    <MapPin className="w-5 h-5 text-brand-orange-bright shrink-0" />
                                     <span>{address}</span>
                                 </li>
                             )}
                             {phone && (
                                 <li className="flex items-center gap-3">
-                                    <Phone className="w-5 h-5 text-brand-orange shrink-0" />
-                                    <a href={`tel:${phone.replace(/\s/g, '')}`} className="hover:text-brand-orange transition-colors">{phone}</a>
+                                    <Phone className="w-5 h-5 text-brand-orange-bright shrink-0" />
+                                    <a href={`tel:${phone.replace(/\s/g, '')}`} className="hover:text-brand-orange-bright transition-colors">{phone}</a>
                                 </li>
                             )}
                             <li className="flex items-center gap-3">
-                                <Mail className="w-5 h-5 text-brand-orange shrink-0" />
-                                <a href={`mailto:${email}`} className="hover:text-brand-orange transition-colors">{email}</a>
+                                <Mail className="w-5 h-5 text-brand-orange-bright shrink-0" />
+                                <a href={`mailto:${email}`} className="hover:text-brand-orange-bright transition-colors">{email}</a>
                             </li>
                         </ul>
                         {showNewsletter && <NewsletterForm />}
                     </div>
                 </div>
 
-                <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
                     <p>{copyright}</p>
                     <div className="flex gap-6">
                         <Link to="/terms" className="hover:text-white">Terms</Link>
@@ -154,7 +154,7 @@ const NewsletterForm = () => {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-2">
-            <label htmlFor="newsletter-email" className="text-xs text-slate-500">
+            <label htmlFor="newsletter-email" className="text-xs text-slate-400">
                 Subscribe to our newsletter
             </label>
             <div className="flex gap-2">

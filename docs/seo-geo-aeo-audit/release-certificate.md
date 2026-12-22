@@ -15,7 +15,7 @@
    S2 2, S3 7, S4 6, S5 2. One more weak spot found and fixed in Round 3.
 8. **Fixed and verified:** 13 fully, 3 partly (V-36, V-39, V-48).
 9. **Remaining:** S3: V-46 (home page speed, now limited by the JavaScript bundle).
-   S4: V-48 (orange contrast). S5: V-21 (tour URLs are IDs).
+   S4: none (V-48 orange text fixed; bright orange buttons kept by choice). V-21 fixed.
 10–12. **Rounds:** see `2026-12-audit.md`.
 13. **Files changed:** `client/src/lib/seo.ts`, `client/scripts/prerender.ts`, `client/scripts/seo-check.ts`,
     `client/src/config/index.ts`, `client/src/lib/faqs.ts`, `client/vercel.json`,
@@ -51,6 +51,12 @@ Updated 2026-12-23 after the owner's decisions:
 - **V-39 fixed.** The owner approved the clean-up; 42 live tours updated (backup kept locally).
   `seo:check` now reports no problems at all.
 
+- **V-21 fixed.** Tours have readable addresses (/tour/udaipur-and-mount-abu) made from the title and
+  kept if it changes; old /tour/<id> links answer 308 to the new address (vercel.json), verified live.
+- **V-48 fixed (mostly).** Orange words use #C2410C on light backgrounds (5.2:1, was 2.8:1) and #FB923C on
+  dark ones; small white-on-orange badges use the deep orange; dark mode unchanged. The tour page now
+  passes Lighthouse's contrast check. Brand buttons keep the bright orange by choice (2.8:1 with white).
+
 No Critical or High finding remains. Left for acceptance: V-46 (home page speed, limited by the
-JavaScript bundle), V-48 (brand orange contrast), V-21 (tour URLs are IDs). Post-release: Search
+JavaScript bundle) and the bright orange buttons. Post-release: Search
 Console and field speed data.

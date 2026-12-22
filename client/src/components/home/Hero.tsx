@@ -208,7 +208,7 @@ const DesktopHero = ({ slides }: { slides: ShownSlide[] }) => {
                                             <motion.span
                                                 initial={{ x: -20, opacity: 0 }}
                                                 animate={{ x: 0, opacity: 1 }}
-                                                className="block text-brand-orange font-bold text-sm tracking-[0.3em] uppercase mb-4"
+                                                className="block text-brand-orange-bright font-bold text-sm tracking-[0.3em] uppercase mb-4"
                                             >
                                                 {slide.subtitle}
                                             </motion.span>
@@ -345,7 +345,7 @@ const MobileHero = ({ slides }: { slides: ShownSlide[] }) => {
                         {slide.badge && (
                             <motion.div variants={textItem}><SlideBadge text={slide.badge} /></motion.div>
                         )}
-                        <motion.p variants={textItem} className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-orange">
+                        <motion.p variants={textItem} className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-orange-bright">
                             {slide.subtitle}
                         </motion.p>
                         <motion.h2 variants={textItem} className="mb-3 font-display text-[2.75rem] font-bold leading-[0.95] text-white text-balance">

@@ -7,9 +7,10 @@ import { useWishlist, useAddToWishlist, useRemoveFromWishlist } from '@/hooks/us
 import { rememberReturnTo } from '@/lib/return-to';
 import type { PackageChoice, Tour } from '@/types';
 import { defaultChoice } from '@/lib/package-options';
+import { tourPath } from "@/lib/seo";
 
 /** Wishlist toggle + share for one tour (card, modal and details page). */
-export function useTourActions(tour?: Pick<Tour, '_id' | 'title'>) {
+export function useTourActions(tour?: Pick<Tour, '_id' | 'title' | 'slug'>) {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useAuth();
@@ -36,7 +37,7 @@ export function useTourActions(tour?: Pick<Tour, '_id' | 'title'>) {
     // Always share the canonical tour page, even from the modal.
     const share = async () => {
         if (!tour) return;
-        const url = `${window.location.origin}/tour/${tour._id}`;
+        const url = `${window.location.origin}${tourPath(tour)}`;
         try {
             if (navigator.share) {
                 await navigator.share({ title: tour.title ?? 'Plan Your Tours', text: tour.title, url });

@@ -59,6 +59,8 @@ export interface PackageChoice {
 
 export interface Tour {
     _id: string;
+    /** Readable address: /tour/<slug> (older tours may not have one yet) */
+    slug?: string;
     title: string;
     location: string;
     price: number;

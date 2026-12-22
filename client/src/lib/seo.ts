@@ -227,7 +227,8 @@ export function itemListJsonLd(items: { name: string; path: string }[]): JsonLd 
     };
 }
 
-export const tourPath = (tour: Pick<Tour, '_id'>) => `/tour/${tour._id}`;
+/** A tour's address: its readable name (/tour/udaipur-and-mount-abu), or the id for tours saved before slugs */
+export const tourPath = (tour: Pick<Tour, '_id'> & { slug?: string | null }) => `/tour/${tour.slug || tour._id}`;
 export const destinationPath = (d: Pick<Destination, 'slug'>) => `/destinations/${d.slug}`;
 export const collectionPath = (c: Pick<Collection, 'slug'>) => `/collections/${c.slug}`;
 export const articlePath = (p: Pick<BlogPost, 'slug'>) => `/blog/${p.slug}`;

@@ -42,7 +42,7 @@ export const PlanTrip = () => {
 
             <Container className="relative z-10">
                 <div className="text-center mb-16">
-                    <span className="text-brand-orange font-bold uppercase tracking-wider text-sm mb-2 block">{subheading}</span>
+                    <span className="text-brand-orange-bright font-bold uppercase tracking-wider text-sm mb-2 block">{subheading}</span>
                     <h2 className="text-4xl md:text-5xl font-display font-bold">{heading}</h2>
                 </div>
 

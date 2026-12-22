@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Tour, Booking, BlogPost } from "@/types";
 import { adminHome, isStaff as isStaffUser, roleLabel } from '@/lib/admin-access';
+import { tourPath } from "@/lib/seo";
 
 const linkedBookingId = (order: TravelOrder) =>
     order.linkedBooking && typeof order.linkedBooking === 'object' ? order.linkedBooking._id : order.linkedBooking ?? null;
@@ -409,7 +410,7 @@ export const Dashboard = () => {
                                         {wishlistTours.map((tour) => (
                                             <div key={tour._id} className="relative group overflow-hidden rounded-2xl border border-slate-100 aspect-[4/3]">
                                                 <Link
-                                                    to={`/tour/${tour._id}`}
+                                                    to={tourPath(tour)}
                                                     onClick={(e) => {
                                                         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                                                         e.preventDefault();
