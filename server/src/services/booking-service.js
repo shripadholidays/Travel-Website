@@ -139,31 +139,74 @@ async function confirmBooking(booking) {
     return booking;
 }
 
-// Free cancellation ends this long before the travel date (travellers; admins can always cancel)
-const FREE_CANCELLATION_HOURS = 24;
+/** What was actually paid for a booking (0 when nothing was charged). */
+async function paidAmount(booking) {
+    if (!booking.paymentId) return 0;
+    const payment = await Payment.findById(booking.paymentId?._id ?? booking.paymentId);
+    return payment?.status === 'completed' ? Number(payment.amount) || 0 : 0;
+}
 
 /**
- * Cancels a booking the way the site promises: free up to 24 hours before
- * departure, the card payment refunded, and a used coupon given back.
+ * Whether a traveller may cancel on their own: only a checkout they never finished (pending and
+ * unpaid). Anything else is a request, because charges depend on the package and the team decides.
  */
-async function cancelBooking(booking, { byAdmin = false } = {}) {
+async function travellerCanCancelDirectly(booking) {
+    return booking.status === 'pending' && (await paidAmount(booking)) === 0;
+}
+
+/**
+ * The traveller asks to cancel. Nothing is cancelled or refunded: the team is alerted, works out
+ * the charges for the package, and cancels it from the admin area with the refund they decide.
+ */
+async function requestCancellation(booking, { reason = '' } = {}) {
     if (booking.status === 'cancelled') throw new BookingError(400, 'Booking is already cancelled');
     if (booking.status === 'completed') throw new BookingError(400, 'This trip has already taken place');
+    if (booking.cancellationRequestedAt) throw new BookingError(400, "You've already asked to cancel this booking. Our team will be in touch.");
 
-    const hoursLeft = (new Date(booking.travelDate).getTime() - Date.now()) / 36e5;
-    if (!byAdmin && hoursLeft < FREE_CANCELLATION_HOURS) {
-        throw new BookingError(400, 'Free cancellation ends 24 hours before departure. Please contact us about this booking.');
+    booking.cancellationRequestedAt = new Date();
+    booking.cancellationReason = String(reason).trim().slice(0, 1000) || null;
+    await Booking.save(booking);
+
+    try {
+        await populateBooking(booking, 'title');
+        const paid = await paidAmount(booking);
+        await sendAdminAlert(`Cancellation request: ${booking.tour?.title || 'tour'}`, [
+            ['Traveller', booking.user?.displayName || booking.user?.email],
+            ['Travel date', new Date(booking.travelDate).toDateString()],
+            ['Paid', paid ? formatMoney(paid, booking.currency) : 'Nothing was charged'],
+            ['Reason', booking.cancellationReason || 'Not given'],
+            ['Next step', 'Work out the charges for this package, tell the traveller the refund, then cancel it in Admin > Bookings with that refund.'],
+        ], { replyTo: booking.contactInfo?.email || booking.user?.email });
+    } catch (err) {
+        logger.error('Cancellation request alert failed', { bookingId: booking._id, error: err.message });
+    }
+    return booking;
+}
+
+/**
+ * Cancels a booking, refunds `refundAmount` of the card payment (default: all of it; the team
+ * sets it from the package's charges) and gives a used coupon back.
+ */
+async function cancelBooking(booking, { byAdmin = false, refundAmount } = {}) {
+    if (booking.status === 'cancelled') throw new BookingError(400, 'Booking is already cancelled');
+    if (booking.status === 'completed') throw new BookingError(400, 'This trip has already taken place');
+    if (!byAdmin && !(await travellerCanCancelDirectly(booking))) {
+        throw new BookingError(400, 'Cancellation charges depend on the package, so please ask us to cancel this booking.');
     }
 
     const wasConfirmed = booking.status === 'confirmed';
-    const payment = booking.paymentId ? await Payment.findById(booking.paymentId?._id ?? booking.paymentId) : null;
-    const paid = payment?.status === 'completed';
+    const paid = await paidAmount(booking);
+    // Nothing paid online means nothing to refund here, whatever was typed
+    const refund = !paid || refundAmount === undefined || refundAmount === null || refundAmount === '' ? paid : Number(refundAmount);
+    if (!Number.isFinite(refund) || refund < 0) throw new BookingError(400, 'The refund must be a number of 0 or more.');
+    if (refund > paid) throw new BookingError(400, `The refund can't be more than was paid (${formatMoney(paid, booking.currency)}).`);
+
     // The refund goes first: a booking is only cancelled once the money is on its way back
-    await refundPayment(booking);
+    await refundPayment(booking, refund);
 
     booking.status = 'cancelled';
     booking.cancelledAt = new Date();
-    booking.refundedAmount = paid ? payment.amount : 0;
+    booking.refundedAmount = paid ? refund : 0;
     await Booking.save(booking);
 
     if (wasConfirmed && booking.coupon?.code) await Coupon.changeUses(booking.coupon.code, -1);
@@ -173,7 +216,7 @@ async function cancelBooking(booking, { byAdmin = false } = {}) {
         await sendAdminAlert(`Booking cancelled: ${booking.tour?.title || 'tour'}`, [
             ['Traveller', booking.user?.displayName || booking.user?.email],
             ['Travel date', new Date(booking.travelDate).toDateString()],
-            ['Refunded', booking.refundedAmount ? formatMoney(booking.refundedAmount, booking.currency) : 'Nothing was charged'],
+            ['Refunded', paid ? `${formatMoney(refund, booking.currency)} of ${formatMoney(paid, booking.currency)}` : 'Nothing was charged'],
             ['Cancelled by', byAdmin ? 'Admin' : 'Traveller'],
         ], { replyTo: booking.contactInfo?.email || booking.user?.email });
     } catch (err) {
@@ -209,4 +252,4 @@ async function populateBooking(bookings, tourFields = 'title imageURL location p
     return bookings;
 }
 
-module.exports = { describeChoice, couponDiscount, completePastBookings, populateBooking, ADDON_CATALOG, BookingError, FREE_CANCELLATION_HOURS, parseTravelDate, priceBooking, confirmBooking, cancelBooking };
+module.exports = { describeChoice, couponDiscount, completePastBookings, populateBooking, ADDON_CATALOG, BookingError, parseTravelDate, priceBooking, confirmBooking, cancelBooking, requestCancellation, travellerCanCancelDirectly, paidAmount };

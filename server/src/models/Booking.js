@@ -31,6 +31,9 @@ const Booking = defineTable({
         paymentId: { type: 'ref', col: 'payment_id' },
         specialRequests: 'text',
         cancelledAt: 'date',
+        // The traveller asked to cancel (charges depend on the package, so the team decides the refund)
+        cancellationRequestedAt: { type: 'date', col: 'cancellation_requested_at' },
+        cancellationReason: { type: 'text', col: 'cancellation_reason' },
         // What went back to the traveller's card when the booking was cancelled
         refundedAmount: { type: 'number', default: 0 },
     },

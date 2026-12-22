@@ -93,7 +93,7 @@ describe('payment gateways', () => {
             expect(ok.body.data.booking.status).toBe('confirmed');
             expect(await Payment.findOne('booking_id = ?', [booking._id])).toMatchObject({ status: 'completed', gatewayPaymentId: `ch_${checkout.orderId}` });
 
-            await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller)).expect(200);
+            await request(app).patch(`/api/v1/admin/bookings/${booking._id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled' }).expect(200);
             expect(stripe.refunds).toEqual([{ payment_intent: checkout.orderId }]);
         });
 
@@ -140,7 +140,7 @@ describe('payment gateways', () => {
 
             payments.setTestClient(fakeRazorpay(), 'razorpay');
             await SiteSettings.update({ payments: { gateway: 'razorpay' } });
-            await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller)).expect(200);
+            await request(app).patch(`/api/v1/admin/bookings/${booking._id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled' }).expect(200);
             expect(stripe.refunds).toEqual([{ payment_intent: checkout.orderId }]);
         });
 

@@ -170,7 +170,7 @@ export const TourBookingPanel = ({ tour, booking, actions, compact, className }:
             <div className="space-y-2 pt-1">
                 <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
-                    <span>Free cancellation up to 24h before</span>
+                    <span>Cancellation terms depend on the package</span>
                 </p>
                 <p className="text-center text-xs text-muted-foreground">
                     You won't be charged yet

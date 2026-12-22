@@ -87,7 +87,7 @@
       "heroImage": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80",
       "heroHeadline": "We turn wanderlust into unforgettable journeys",
       "heroSubtext": "Plan Your Tours was born from a simple belief: extraordinary travel should be effortless, personal, and within reach for everyone.",
-      "storyParagraph1": "Plan Your Tours puts together tours to destinations around the world and lets you book them online in a few steps, with secure payment and free cancellation up to 24 hours before departure.",
+      "storyParagraph1": "Plan Your Tours puts together tours to destinations around the world and lets you book them online in a few steps, with secure payment and clear cancellation terms.",
       "storyParagraph2": "Every tour page shows the day-by-day itinerary and exactly what is and isn't included, so you know what you are booking. Want something different? Tell us and we'll plan a custom trip with you.",
       "ctaHeading": "Ready to start your journey?",
       "ctaSubtext": "Browse our curated tours or tell us about your dream trip: we'll handle the rest.",
@@ -364,7 +364,7 @@
       },
       {
         "question": "Can I cancel or change my booking?",
-        "answer": "Yes. Most tours offer free cancellation up to 24 hours before departure. You can cancel directly from your dashboard, and refunds are processed according to each tour's cancellation policy.",
+        "answer": "Yes. Message us or ask to cancel from your dashboard as soon as your plans change. Charges depend on the package and how close the travel date is, because some hotels and transport are booked in advance. We always tell you the exact refund before anything is cancelled.",
         "order": 1
       },
       {

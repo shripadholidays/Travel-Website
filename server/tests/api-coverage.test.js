@@ -233,8 +233,9 @@ describe('API on the libSQL database', () => {
             const mine = await request(app).get(`/api/v1/bookings/${booking._id}`).set('Cookie', cookieFor(traveller));
             expect(mine.body.data.booking.contactInfo).toEqual(contactInfo);
 
-            const cancelled = await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller));
-            expect(cancelled.body.data.booking.status).toBe('cancelled');
+            // A confirmed booking: the traveller asks, and asking twice is refused
+            const asked = await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller));
+            expect(asked.body.data).toMatchObject({ requested: true, booking: { status: 'confirmed' } });
             expect((await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller))).status).toBe(400);
         });
 

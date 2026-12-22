@@ -60,6 +60,7 @@ function fakeRazorpay() {
 describe('Razorpay payments', () => {
     let fake;
     let traveller;
+    let admin;
     let tour;
     const book = (body = {}) => request(app).post('/api/v1/bookings').set('Cookie', cookieFor(traveller))
         .send({ tour: tour._id, travelDate: future(30), numberOfTravelers: 2, contactInfo, currency: 'INR', ...body });
@@ -79,6 +80,7 @@ describe('Razorpay payments', () => {
         fake = fakeRazorpay();
         payments.setTestClient(fake.client);
         traveller = await createUser('user');
+        admin = await createUser('admin');
         tour = await TravelDestination.insert({
             title: 'Kerala Backwaters', location: 'Kochi, India', price: 25000, currency: 'INR',
             duration: { days: 5, nights: 4 }, validity: new Date(Date.now() + 365 * 864e5),
@@ -131,16 +133,32 @@ describe('Razorpay payments', () => {
         expect((await confirm(booking._id, paid)).body.message).toMatch(/already processed/);
     });
 
-    it('refunds the payment in full when the booking is cancelled', async () => {
+    it('never refunds on a traveller request; the team refunds what the package allows', async () => {
         const { booking, checkout } = (await book()).body.data;
         const paid = fake.pay(checkout.orderId, { status: 'captured' });
         await confirm(booking._id, paid).expect(200);
 
-        const res = await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller));
+        const asked = await request(app).patch(`/api/v1/bookings/${booking._id}/cancel`).set('Cookie', cookieFor(traveller));
+        expect(asked.status).toBe(200);
+        expect(asked.body.data).toMatchObject({ requested: true, booking: { status: 'confirmed' } });
+        expect(fake.refunds).toEqual([]);
+
+        const tooMuch = await request(app).patch(`/api/v1/admin/bookings/${booking._id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled', refundAmount: 60000 });
+        expect(tooMuch.status).toBe(400);
+
+        const res = await request(app).patch(`/api/v1/admin/bookings/${booking._id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled', refundAmount: 30000 });
         expect(res.status).toBe(200);
-        expect(res.body.data.booking).toMatchObject({ status: 'cancelled', refundedAmount: 50000 });
-        expect(fake.refunds).toEqual([expect.objectContaining({ id: paid.razorpay_payment_id, amount: 5000000 })]);
+        expect(res.body.data.booking).toMatchObject({ status: 'cancelled', refundedAmount: 30000 });
+        expect(fake.refunds).toEqual([expect.objectContaining({ id: paid.razorpay_payment_id, amount: 3000000 })]);
         expect((await Payment.findOne('booking_id = ?', [booking._id])).status).toBe('refunded');
+    });
+
+    it('cancels with no refund when the team sets 0', async () => {
+        const { booking, checkout } = (await book()).body.data;
+        await confirm(booking._id, fake.pay(checkout.orderId, { status: 'captured' })).expect(200);
+        const res = await request(app).patch(`/api/v1/admin/bookings/${booking._id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled', refundAmount: 0 });
+        expect(res.body.data.booking).toMatchObject({ status: 'cancelled', refundedAmount: 0 });
+        expect(fake.refunds).toEqual([]);
     });
 
     it('cancels the booking when Razorpay is unreachable', async () => {

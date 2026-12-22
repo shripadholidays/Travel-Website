@@ -128,6 +128,9 @@ export interface Booking {
     specialRequests?: string;
     cancelledAt?: string;
     refundedAmount?: number;
+    /** The traveller asked to cancel; the team decides the refund */
+    cancellationRequestedAt?: string;
+    cancellationReason?: string;
     /** How the price was converted at checkout */
     unitPrice?: number;
     tourCurrency?: string;

@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addDays, format } from "date-fns";
-import { bookingReference, cancellationWindow } from "@/lib/bookings";
-import { toast } from "sonner";
+import { CANCELLATION_POLICY, bookingReference, cancellationState } from "@/lib/bookings";
 import {
     ArrowLeft, CalendarDays, CalendarPlus, Check, MapPin, MessageCircle, Printer, Users, X, Mail, Phone, BedDouble } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { CancelBookingDialog } from "@/components/booking/CancelBookingDialog";
 import { Container } from "@/components/ui/container";
 import { PageTitle } from "@/components/PageTitle";
-import { useBooking, useCancelBooking } from "@/hooks/use-bookings";
+import { useBooking } from "@/hooks/use-bookings";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { describePackageChoice } from "@/lib/package-options";
@@ -59,7 +58,6 @@ export const BookingReceipt = () => {
     const { id = "" } = useParams();
     const { user } = useAuth();
     const { data, isLoading, isError } = useBooking(id);
-    const cancelBooking = useCancelBooking();
     const [confirmCancel, setConfirmCancel] = useState(false);
 
     if (isLoading) {
@@ -90,19 +88,9 @@ export const BookingReceipt = () => {
     const tourLine = unit !== null ? unit * booking.numberOfTravelers : null;
     const packageLine = describePackageChoice(booking.packageChoice);
     const subtotal = booking.subtotalAmount ?? booking.totalAmount;
-    const { open: canCancel, deadline } = cancellationWindow(booking);
+    const cancel = cancellationState(booking);
     const isOwner = typeof booking.user === "object" ? booking.user._id === user?._id : booking.user === user?._id;
     const helpLink = `/contact?topic=booking&about=${encodeURIComponent(`Booking ${ref}${tour ? ` · ${tour.title}` : ""}`)}`;
-
-    const handleCancel = () => {
-        cancelBooking.mutate(booking._id, {
-            onSuccess: () => {
-                toast.success("Booking cancelled. Any payment is refunded to your card within 5–10 days.");
-                setConfirmCancel(false);
-            },
-            onError: (err: Error) => toast.error(err.message || "Failed to cancel booking."),
-        });
-    };
 
     return (
         <div className="pt-24 pb-16 bg-secondary/20 min-h-screen print:bg-white print:pt-0">
@@ -158,7 +146,7 @@ export const BookingReceipt = () => {
                             Cancelled{booking.cancelledAt && ` on ${format(new Date(booking.cancelledAt), "d MMM yyyy")}`}.{" "}
                             {booking.refundedAmount
                                 ? `${money(booking.refundedAmount)} has been refunded to your card; banks usually show it within 5–10 days.`
-                                : "Nothing was charged for this booking."}
+                                : "No money was refunded for this booking. Questions? We're happy to help."}
                         </div>
                     )}
                     {booking.status === "pending" && (
@@ -238,19 +226,19 @@ export const BookingReceipt = () => {
 
                     <footer className="border-t border-slate-100 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
                         <p className="text-sm text-muted-foreground">
-                            {canCancel
-                                ? `Free cancellation until ${format(deadline, "EEE, d MMM yyyy, HH:mm")}.`
-                                : booking.status === "cancelled" || booking.status === "completed"
-                                    ? "Questions about this trip? We're happy to help."
-                                    : "Free cancellation has ended for this trip. Contact us if your plans change."}
+                            {cancel.requested
+                                ? "You've asked to cancel. Our team will tell you the charges for your package and your refund before anything is cancelled."
+                                : cancel.canAsk
+                                    ? CANCELLATION_POLICY
+                                    : "Questions about this trip? We're happy to help."}
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <Button variant="outline" size="sm" className="rounded-full" asChild>
                                 <Link to={helpLink}><MessageCircle className="w-4 h-4 mr-1.5" /> Get help</Link>
                             </Button>
-                            {canCancel && isOwner && (
+                            {cancel.canAsk && isOwner && (
                                 <Button variant="ghost" size="sm" className="rounded-full text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setConfirmCancel(true)}>
-                                    Cancel booking
+                                    {cancel.direct ? "Cancel booking" : "Request cancellation"}
                                 </Button>
                             )}
                         </div>
@@ -258,19 +246,7 @@ export const BookingReceipt = () => {
                 </article>
             </Container>
 
-            <ConfirmDialog
-                open={confirmCancel}
-                onOpenChange={setConfirmCancel}
-                title="Cancel this booking?"
-                description={booking.totalAmount > 0 && booking.status === "confirmed"
-                    ? `You'll get ${money(booking.totalAmount)} back on your card. This can't be undone.`
-                    : "Your reservation will be cancelled. This can't be undone."}
-                confirmLabel="Cancel booking"
-                cancelLabel="Keep booking"
-                destructive
-                loading={cancelBooking.isPending}
-                onConfirm={handleCancel}
-            />
+            <CancelBookingDialog booking={confirmCancel ? booking : null} onClose={() => setConfirmCancel(false)} />
         </div>
     );
 };

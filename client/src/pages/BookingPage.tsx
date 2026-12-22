@@ -657,7 +657,7 @@ export const BookingPage = () => {
 
                                 <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground bg-slate-50 rounded-xl py-2.5">
                                     <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
-                                    Secure checkout · Free cancellation up to 24h before
+                                    Secure checkout · Cancellation terms depend on the package
                                 </div>
                             </div>
                         </div>

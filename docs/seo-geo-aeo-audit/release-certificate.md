@@ -14,8 +14,7 @@
 7. **Violations discovered this audit:** 17 (V-35 to V-50, plus V-21 carried over):
    S2 2, S3 7, S4 6, S5 2. One more weak spot found and fixed in Round 3.
 8. **Fixed and verified:** 13 fully, 3 partly (V-36, V-39, V-48).
-9. **Remaining:** S2: V-36 (booking flow promises free cancellation, Terms say charges apply).
-   S3: V-39 (em dashes in live tour text), V-46 (home page speed, now limited by the JavaScript bundle).
+9. **Remaining:** S3: V-46 (home page speed, now limited by the JavaScript bundle).
    S4: V-48 (orange contrast). S5: V-21 (tour URLs are IDs).
 10–12. **Rounds:** see `2026-12-audit.md`.
 13. **Files changed:** `client/src/lib/seo.ts`, `client/scripts/prerender.ts`, `client/scripts/seo-check.ts`,
@@ -38,10 +37,20 @@
 19. **Unverified:** see `unverified-checks.md`.
 20. **Accepted exceptions:** none yet.
 
-## Verdict: **ARRESTED — RELEASE BLOCKED**
+## Verdict: **CONDITIONAL — EXPLICIT ACCEPTANCE REQUIRED**
 
-All code findings are fixed and tested. One High finding needs the owner: the booking panel, checkout
-and dashboard promise "free cancellation up to 24 hours before departure" (and the server refunds card
-payments automatically), while the Terms and FAQ say charges depend on the package and date. Search and
-AI engines read both. Once the owner says which is true and the wording is aligned, and the live tour
-text is cleaned of em dashes, this moves to **CONDITIONAL** pending the post-deploy checks.
+Updated 2026-12-23 after the owner's decisions:
+
+- **V-36 fixed.** Owner: cancellation charges depend on the package. Travellers now *request*
+  cancellation (dashboard and booking page); nothing is refunded automatically. The team sees a
+  "Cancel requests" tab with the traveller's reason and cancels with the refund it sets (full, partial
+  or none, capped at what was paid). An unpaid, unfinished checkout still cancels at once. Every
+  "free cancellation up to 24h" line is gone; site, FAQ, Terms and emails say the same thing.
+  Tested: 195 server tests (new ones for requests, partial and zero refunds), and in the browser as
+  traveller and admin on a throwaway database.
+- **V-39 fixed.** The owner approved the clean-up; 42 live tours updated (backup kept locally).
+  `seo:check` now reports no problems at all.
+
+No Critical or High finding remains. Left for acceptance: V-46 (home page speed, limited by the
+JavaScript bundle), V-48 (brand orange contrast), V-21 (tour URLs are IDs). Post-release: Search
+Console and field speed data.

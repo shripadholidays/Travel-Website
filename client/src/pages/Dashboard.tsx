@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { PageTitle } from "@/components/PageTitle";
-import { useUserBookings, useCancelBooking } from "@/hooks/use-bookings";
+import { useUserBookings } from "@/hooks/use-bookings";
 import { useWishlist, useRemoveFromWishlist } from "@/hooks/use-wishlist";
 import { useEnabledFeatures } from "@/hooks/use-feature";
 import { useCancelTravelOrder, useMyTravelOrders } from "@/hooks/use-travel";
@@ -25,7 +25,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useTourModal } from "@/hooks/use-tour-modal";
 import { useUpdateProfile } from "@/hooks/use-auth";
 import { api } from "@/services/api";
-import { bookingReference, cancellationWindow } from "@/lib/bookings";
+import { CANCELLATION_POLICY, bookingReference, cancellationState } from "@/lib/bookings";
+import { CancelBookingDialog } from "@/components/booking/CancelBookingDialog";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -80,7 +81,6 @@ export const Dashboard = () => {
     const { data: articlesData, isLoading: articlesLoading } = useMyBlogPosts(currentTab === 'articles');
     const { data: eligibility } = useWriteEligibility();
     const updateProfile = useUpdateProfile();
-    const cancelBooking = useCancelBooking();
     const removeFromWishlist = useRemoveFromWishlist();
     const deleteArticle = useDeleteBlogPost();
 
@@ -139,19 +139,6 @@ export const Dashboard = () => {
         );
     };
 
-    const handleCancelBooking = () => {
-        if (!cancelTarget) return;
-        cancelBooking.mutate(cancelTarget._id, {
-            onSuccess: () => {
-                toast.success(cancelTarget.status === 'confirmed' && cancelTarget.totalAmount > 0
-                    ? 'Booking cancelled. Your payment is refunded to your card within 5–10 days.'
-                    : 'Booking cancelled.');
-                setCancelTarget(null);
-            },
-            onError: (err: Error) => toast.error(err.message || 'Failed to cancel booking.'),
-        });
-    };
-
     const handleRemoveWishlist = (tourId: string) => {
         removeFromWishlist.mutate(tourId, {
             onSuccess: () => toast.success('Removed from wishlist.'),
@@ -175,7 +162,7 @@ export const Dashboard = () => {
     const renderBooking = (booking: Booking) => {
         const tour = typeof booking.tour === 'object' ? booking.tour as Tour : null;
         const status = BOOKING_STATUS[booking.status];
-        const { open: canCancel } = cancellationWindow(booking);
+        const cancel = cancellationState(booking);
         return (
             <div key={booking._id} className="flex flex-col sm:flex-row gap-4 p-4 border border-slate-100 rounded-2xl hover:shadow-md hover:border-slate-200 transition-all">
                 {tour?.imageURL && (
@@ -197,6 +184,9 @@ export const Dashboard = () => {
                         {booking.status === 'cancelled' && (booking.refundedAmount ?? 0) > 0 && (
                             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Refunded</span>
                         )}
+                        {cancel.requested && (
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">Cancellation requested</span>
+                        )}
                     </div>
                     {travelOrders.some((o) => linkedBookingId(o) === booking._id) && (
                         <div className="mt-4 space-y-2">
@@ -211,14 +201,14 @@ export const Dashboard = () => {
                     <Button variant="outline" size="sm" className="rounded-full" asChild>
                         <Link to={`/bookings/${booking._id}`}>View booking</Link>
                     </Button>
-                    {canCancel && (
+                    {cancel.canAsk && (
                         <Button
                             variant="ghost"
                             size="sm"
                             className="rounded-full text-red-500 hover:text-red-600 hover:bg-red-50"
                             onClick={() => setCancelTarget(booking)}
                         >
-                            Cancel
+                            {cancel.direct ? 'Cancel' : 'Request cancellation'}
                         </Button>
                     )}
                 </div>
@@ -359,7 +349,7 @@ export const Dashboard = () => {
                                             </div>
                                         )}
                                         <p className="text-xs text-muted-foreground">
-                                            Free cancellation up to 24 hours before departure; card payments are refunded automatically.
+                                            {CANCELLATION_POLICY}
                                         </p>
                                     </div>
                                 )}
@@ -643,19 +633,7 @@ export const Dashboard = () => {
                 }}
             />
 
-            <ConfirmDialog
-                open={!!cancelTarget}
-                onOpenChange={(o) => !o && setCancelTarget(null)}
-                title="Cancel this booking?"
-                description={cancelTarget?.status === 'confirmed' && cancelTarget.totalAmount > 0
-                    ? `You'll get ${new Intl.NumberFormat('en-US', { style: 'currency', currency: cancelTarget.currency || 'USD' }).format(cancelTarget.totalAmount)} back on your card. This can't be undone.`
-                    : "Your reservation will be cancelled. This can't be undone."}
-                confirmLabel="Cancel Booking"
-                cancelLabel="Keep Booking"
-                destructive
-                loading={cancelBooking.isPending}
-                onConfirm={handleCancelBooking}
-            />
+            <CancelBookingDialog booking={cancelTarget} onClose={() => setCancelTarget(null)} />
 
             <ConfirmDialog
                 open={!!deleteArticleTarget}

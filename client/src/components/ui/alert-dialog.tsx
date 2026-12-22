@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { AlertTriangle } from "lucide-react"
 
@@ -31,7 +32,11 @@ interface ConfirmDialogProps {
     cancelLabel?: string
     destructive?: boolean
     loading?: boolean
+    /** Keeps the confirm button off, e.g. while a field is invalid */
+    confirmDisabled?: boolean
     onConfirm: () => void
+    /** Extra content under the description, e.g. a reason box */
+    children?: React.ReactNode
 }
 
 export const ConfirmDialog = ({
@@ -43,7 +48,9 @@ export const ConfirmDialog = ({
     cancelLabel = "Cancel",
     destructive = false,
     loading = false,
+    confirmDisabled = false,
     onConfirm,
+    children,
 }: ConfirmDialogProps) => {
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -73,6 +80,7 @@ export const ConfirmDialog = ({
                             )}
                         </div>
                     </div>
+                    {children}
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <DialogPrimitive.Close asChild>
                             <Button variant="outline" disabled={loading}>
@@ -81,7 +89,7 @@ export const ConfirmDialog = ({
                         </DialogPrimitive.Close>
                         <Button
                             variant={destructive ? "destructive" : "default"}
-                            disabled={loading}
+                            disabled={loading || confirmDisabled}
                             onClick={onConfirm}
                         >
                             {loading ? "Working…" : confirmLabel}

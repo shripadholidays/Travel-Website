@@ -6,7 +6,7 @@ export const FAQS = [
     },
     {
         q: "Can I cancel or change my booking?",
-        a: "Yes. Message us or cancel from your dashboard as soon as your plans change. Charges depend on the package and how close the travel date is, because some hotels and transport are booked in advance. We always tell you the exact refund before anything is cancelled.",
+        a: "Yes. Message us or ask to cancel from your dashboard as soon as your plans change. Charges depend on the package and how close the travel date is, because some hotels and transport are booked in advance. We always tell you the exact refund before anything is cancelled.",
     },
     {
         q: "What payment methods do you accept?",

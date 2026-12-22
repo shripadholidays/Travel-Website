@@ -74,8 +74,9 @@ export function useAdminBookings(params: { search?: string; status?: string; pag
 export function useUpdateBookingStatus() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, status }: { id: string; status: BookingStatus }) =>
-            api.patch<{ booking: Booking }>(`/admin/bookings/${id}`, { status }),
+        // refundAmount: when cancelling, what goes back to the card (the server caps it at what was paid)
+        mutationFn: ({ id, status, refundAmount }: { id: string; status: BookingStatus; refundAmount?: number }) =>
+            api.patch<{ booking: Booking }>(`/admin/bookings/${id}`, { status, refundAmount }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'bookings'] });
             queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });

@@ -50,7 +50,9 @@ export function useCreateBooking() {
 export function useCancelBooking() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (id: string) => api.patch<{ booking: Booking }>(`/bookings/${id}/cancel`),
+        // Cancels an unfinished checkout, or asks the team to cancel (requested: true)
+        mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+            api.patch<{ booking: Booking; requested?: boolean }>(`/bookings/${id}/cancel`, { reason }),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bookings'] }),
     });
 }

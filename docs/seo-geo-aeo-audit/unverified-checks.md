@@ -5,14 +5,8 @@ production domain, brand name) are done.
 
 ## Owner decisions and actions
 
-1. **Cancellation wording (V-36, High).** Which is true?
-   - A: travellers can cancel free until 24 hours before departure (what the booking panel, checkout,
-     dashboard and the server do today), or
-   - B: charges depend on the package and date (what the Terms and FAQ say).
-   Whichever it is, the other wording gets changed to match.
-2. **Remove em dashes from the live tour text (V-39).** All 42 tours still have them (13 titles,
-   itineraries, overviews). The script exists: `cd server && node scripts/remove-em-dashes.js --apply`
-   (back up first). My attempt was blocked by the permission check because it writes to the live database.
+Done 2026-12-23: cancellation wording and requests (V-36), em dashes removed from live tours (V-39).
+
 3. **Home page speed (V-46).** The loader no longer waits for a web font (14beab0); the limit is now
    the size of the main JavaScript bundle. Splitting it further is a separate piece of work, if wanted.
 4. **Readable tour addresses (V-21).** Tour links are database IDs (`/tour/6adf8a93…`). Changing them to

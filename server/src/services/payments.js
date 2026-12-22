@@ -45,11 +45,11 @@ async function status() {
     return { available: available(), choice: await chosen(), active: gw ? gw.name : null };
 }
 
-/** Refunds a completed payment in full through the gateway that took it. */
-async function refund(payment) {
+/** Refunds a completed payment through the gateway that took it: `amount`, or all of it. */
+async function refund(payment, amount = payment.amount) {
     const gw = forPayment(payment);
     if (!gw.configured()) throw new Error(`${gw.label} is no longer set up, so this payment can't be refunded here. Refund it from the ${gw.label} dashboard.`);
-    return gw.refund(payment);
+    return gw.refund(payment, amount);
 }
 
 // Only for tests: swap in a fake gateway API (null restores the real one)

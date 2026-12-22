@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, PageHeader, SearchField, StatusPill, StatusTabs, TableFooter, type Tone } from "@/components/admin/AdminUI";
 import { useAdminBookings, useUpdateBookingStatus, toQuery, type BookingStatus } from "@/hooks/use-admin";
@@ -29,7 +30,7 @@ const STATUS: Record<BookingStatus, { label: string; tone: Tone }> = {
 const ACTION_LABEL: Record<BookingStatus, string> = {
     confirmed: "Mark as paid & confirm",
     completed: "Mark trip completed",
-    cancelled: "Cancel & refund",
+    cancelled: "Cancel booking",
     pending: "Back to pending",
 };
 
@@ -57,19 +58,28 @@ export const AdminBookings = () => {
 
     const { data, isLoading, isFetching } = useAdminBookings({ search: debounced, status, page });
     const updateStatus = useUpdateBookingStatus();
-    const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+    const [cancelTarget, setCancelTargetState] = useState<Booking | null>(null);
+    const [refund, setRefund] = useState("");
+    // Cancelling starts from a full refund; the team lowers it to match the package's charges
+    const setCancelTarget = (b: Booking | null) => {
+        setCancelTargetState(b);
+        setRefund(b ? String(b.status === "confirmed" ? b.totalAmount : 0) : "");
+    };
+    const refundValue = Number(refund);
+    const refundValid = refund.trim() !== "" && Number.isFinite(refundValue) && refundValue >= 0 && (!cancelTarget || refundValue <= cancelTarget.totalAmount);
     const [detail, setDetail] = useState<Booking | null>(null);
     const [exporting, setExporting] = useState(false);
 
     const bookings = data?.bookings ?? [];
     const counts = data?.statusCounts ?? {};
     const changes = data?.statusChanges;
-    const total = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0);
+    // "requested" overlaps the statuses, so it is left out of the total
+    const total = Object.entries(counts).reduce((s, [k, n]) => (k === "requested" ? s : s + (n ?? 0)), 0);
 
-    const changeStatus = async (booking: Booking, next: BookingStatus) => {
+    const changeStatus = async (booking: Booking, next: BookingStatus, refundAmount?: number) => {
         const toastId = toast.loading("Updating booking…");
         try {
-            await updateStatus.mutateAsync({ id: booking._id, status: next });
+            await updateStatus.mutateAsync({ id: booking._id, status: next, refundAmount });
             toast.success(`Booking ${ref(booking)}: ${STATUS[next].label.toLowerCase()}.`, { id: toastId });
             setDetail(null);
         } catch (err) {
@@ -115,7 +125,7 @@ export const AdminBookings = () => {
         <div className="space-y-6">
             <PageHeader
                 title="Bookings"
-                description="Tour reservations. Cancelling refunds the card payment automatically."
+                description="Tour reservations. Travellers ask to cancel; you set the refund from the package's charges when you cancel."
                 actions={
                     <Button variant="outline" className="gap-2" onClick={exportCsv} disabled={exporting}>
                         {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Export CSV
@@ -134,6 +144,7 @@ export const AdminBookings = () => {
                             { id: "confirmed", label: "Confirmed", count: counts.confirmed ?? 0 },
                             { id: "completed", label: "Completed", count: counts.completed ?? 0 },
                             { id: "cancelled", label: "Cancelled", count: counts.cancelled ?? 0 },
+                            ...((counts as Record<string, number>).requested ? [{ id: "requested", label: "Cancel requests", count: (counts as Record<string, number>).requested, tone: "orange" as const }] : []),
                         ]}
                     />
                     <div className="flex items-center gap-3">
@@ -177,7 +188,12 @@ export const AdminBookings = () => {
                                                 {amount(b.totalAmount, b)}
                                                 {!!b.refundedAmount && <span className="block text-xs font-normal text-muted-foreground">refunded {amount(b.refundedAmount, b)}</span>}
                                             </TableCell>
-                                            <TableCell><StatusPill tone={STATUS[b.status].tone}>{STATUS[b.status].label}</StatusPill></TableCell>
+                                            <TableCell>
+                                                <StatusPill tone={STATUS[b.status].tone}>{STATUS[b.status].label}</StatusPill>
+                                                {b.cancellationRequestedAt && (b.status === "pending" || b.status === "confirmed") && (
+                                                    <span className="block mt-1"><StatusPill tone="amber">Cancel requested</StatusPill></span>
+                                                )}
+                                            </TableCell>
                                             <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -247,6 +263,13 @@ export const AdminBookings = () => {
                                         {!!detail.refundedAmount && <div className="flex justify-between text-muted-foreground"><dt>Refunded</dt><dd className="tabular-nums">{amount(detail.refundedAmount, detail)}</dd></div>}
                                     </dl>
                                 </div>
+                                {detail.cancellationRequestedAt && (detail.status === "pending" || detail.status === "confirmed") && (
+                                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900">
+                                        <p className="font-semibold">Traveller asked to cancel on {format(new Date(detail.cancellationRequestedAt), "d MMM yyyy, HH:mm")}</p>
+                                        {detail.cancellationReason && <p className="mt-1 whitespace-pre-wrap">"{detail.cancellationReason}"</p>}
+                                        <p className="mt-1 text-xs">Work out the charges for this package, tell the traveller the refund, then cancel the booking with that refund.</p>
+                                    </div>
+                                )}
                                 {detail.specialRequests && (
                                     <div>
                                         <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Special requests</p>
@@ -273,13 +296,31 @@ export const AdminBookings = () => {
                 open={!!cancelTarget}
                 onOpenChange={(o) => !o && setCancelTarget(null)}
                 title={`Cancel booking #${cancelTarget ? ref(cancelTarget) : ""}?`}
-                description="The booking is cancelled, any card payment is refunded to the traveller, and a used coupon is given back. This can't be undone."
-                confirmLabel="Cancel & refund"
+                description="Set the refund from this package's cancellation charges. It goes back to the card the traveller paid with, and a used coupon is given back. This can't be undone."
+                confirmLabel={refundValid && refundValue > 0 && cancelTarget ? `Cancel & refund ${amount(refundValue, cancelTarget)}` : "Cancel booking"}
                 cancelLabel="Keep booking"
                 destructive
                 loading={updateStatus.isPending}
-                onConfirm={async () => { if (cancelTarget) { await changeStatus(cancelTarget, "cancelled"); setCancelTarget(null); } }}
-            />
+                confirmDisabled={!refundValid}
+                onConfirm={async () => {
+                    if (!cancelTarget || !refundValid) return;
+                    await changeStatus(cancelTarget, "cancelled", refundValue);
+                    setCancelTarget(null);
+                }}
+            >
+                {cancelTarget && (
+                    <div className="space-y-1.5">
+                        <label htmlFor="refund-amount" className="text-sm font-medium">Refund to the traveller ({cancelTarget.currency || "USD"})</label>
+                        <Input id="refund-amount" type="number" inputMode="decimal" min={0} max={cancelTarget.totalAmount} step="any"
+                            value={refund} onChange={(e) => setRefund(e.target.value)} aria-invalid={!refundValid} />
+                        <p className={refundValid ? "text-xs text-muted-foreground" : "text-xs text-red-600"}>
+                            {refundValid
+                                ? `Paid ${amount(cancelTarget.totalAmount, cancelTarget)}. Enter 0 for no refund. Only online card payments are refunded here.`
+                                : `Enter an amount from 0 to ${amount(cancelTarget.totalAmount, cancelTarget)}.`}
+                        </p>
+                    </div>
+                )}
+            </ConfirmDialog>
         </div>
     );
 };

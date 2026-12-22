@@ -67,10 +67,11 @@ async function settle(payment, body = {}) {
     return { id: remote.id, summary: summary(remote) };
 }
 
-async function refund(payment) {
+/** Refunds `amount` (default: all of it) of a captured payment. */
+async function refund(payment, amount = payment.amount) {
     if (!payment.gatewayPaymentId) return null;
     try {
-        return await api().payments.refund(payment.gatewayPaymentId, { amount: toMinor(payment.amount), notes: { reason: 'Booking cancelled' } });
+        return await api().payments.refund(payment.gatewayPaymentId, { amount: toMinor(amount), notes: { reason: 'Booking cancelled' } });
     } catch (err) {
         logger.error('Razorpay refund failed', { paymentId: payment._id, error: err?.error?.description || err.message });
         throw new Error('The refund could not be started. Please try again or refund it from the Razorpay dashboard.');

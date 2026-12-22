@@ -6,7 +6,7 @@ const Payment = require('../models/Payment');
 const TravelDestination = require('../models/TravelDestination');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
-const { completePastBookings, populateBooking, BookingError, parseTravelDate, priceBooking, confirmBooking, cancelBooking: cancelBookingWithRefund } = require('../services/booking-service');
+const { completePastBookings, populateBooking, BookingError, parseTravelDate, priceBooking, confirmBooking, cancelBooking: cancelBookingWithRefund, requestCancellation, travellerCanCancelDirectly } = require('../services/booking-service');
 const payments = require('../services/payments');
 const config = require('../config');
 const { formatMoney } = require('../services/currency');
@@ -169,7 +169,9 @@ exports.getBookingById = async (req, res) => {
     }
 };
 
-// PATCH /bookings/:id/cancel
+// PATCH /bookings/:id/cancel  { reason?, refundAmount? }
+// Staff cancel with the refund they set. A traveller cancels an unfinished, unpaid checkout at
+// once; any other booking becomes a request, because charges depend on the package.
 exports.cancelBooking = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
@@ -179,7 +181,13 @@ exports.cancelBooking = async (req, res) => {
             return ResponseHandler.fail(res, 403, 'Access denied');
         }
 
-        await cancelBookingWithRefund(booking, { byAdmin: handlesBookings(req.user) });
+        const staff = handlesBookings(req.user);
+        if (!staff && !(await travellerCanCancelDirectly(booking))) {
+            await requestCancellation(booking, { reason: req.body?.reason });
+            return ResponseHandler.success(res, { booking, requested: true },
+                "We've got your cancellation request. Our team will tell you the charges for your package and the refund before anything is cancelled.");
+        }
+        await cancelBookingWithRefund(booking, { byAdmin: staff, refundAmount: staff ? req.body?.refundAmount : undefined });
         const message = booking.refundedAmount
             ? `Booking cancelled. ${formatMoney(booking.refundedAmount, booking.currency)} will be refunded to your card.`
             : 'Booking cancelled successfully';
@@ -210,7 +218,15 @@ exports.getAllBookings = async (req, res) => {
 
         // Counts for the status tabs, with the same search applied
         const statusCounts = await Booking.countBy('status', where.sql, where.args);
-        if (status && status !== 'all') where.add('status = ?', status);
+        // Travellers waiting for the team to decide their cancellation
+        const OPEN_REQUEST = "cancellation_requested_at IS NOT NULL AND status IN ('pending', 'confirmed')";
+        const requests = new Where();
+        if (where.sql) requests.add(where.sql, ...where.args);
+        requests.add(OPEN_REQUEST);
+        const requested = await Booking.count(requests.sql, requests.args);
+        if (requested) statusCounts.requested = requested;
+        if (status === 'requested') where.add(OPEN_REQUEST);
+        else if (status && status !== 'all') where.add('status = ?', status);
 
         const [bookings, total] = await Promise.all([
             Booking.find({ where: where.sql, args: where.args, order: 'created_at DESC', limit: Number(limit), offset: (Number(page) - 1) * Number(limit) }),
@@ -258,7 +274,8 @@ exports.updateBookingStatus = async (req, res) => {
 
         // Cancelling refunds and confirming sends the confirmation, same as the traveller's own flow
         if (status === 'cancelled') {
-            await cancelBookingWithRefund(booking, { byAdmin: true });
+            // The team sets the refund from the package's cancellation charges (default: all of it)
+            await cancelBookingWithRefund(booking, { byAdmin: true, refundAmount: req.body?.refundAmount });
         } else if (status === 'confirmed' && booking.status === 'pending') {
             await confirmBooking(booking);
         } else {

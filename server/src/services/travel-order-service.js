@@ -11,11 +11,14 @@ function getProvider(kind) {
 }
 
 // Refunds the order's (or booking's) captured payment, if any, and marks it refunded.
-async function refundPayment(order) {
+/** Refunds the order's payment: `amount`, or all of it. Nothing happens for 0 or an unpaid order. */
+async function refundPayment(order, amount) {
     if (!order.paymentId) return;
     const payment = await Payment.findById(order.paymentId?._id ?? order.paymentId);
     if (!payment || payment.status !== 'completed') return;
-    await payments.refund(payment);
+    const refundAmount = amount ?? payment.amount;
+    if (!(refundAmount > 0)) return;
+    await payments.refund(payment, refundAmount);
     payment.status = 'refunded';
     await Payment.save(payment);
 }

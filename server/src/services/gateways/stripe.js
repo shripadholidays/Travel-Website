@@ -52,10 +52,12 @@ async function settle(payment) {
     return { id: intent.latest_charge || intent.id, summary: summary(intent) };
 }
 
-async function refund(payment) {
+/** Refunds `amount` (default: all of it) of a captured payment. */
+async function refund(payment, amount = payment.amount) {
     if (!payment.gatewayOrderId) return null;
     try {
-        return await api().refunds.create({ payment_intent: payment.gatewayOrderId });
+        const partial = Number(amount) < Number(payment.amount);
+        return await api().refunds.create({ payment_intent: payment.gatewayOrderId, ...(partial && { amount: toMinor(amount) }) });
     } catch (err) {
         logger.error('Stripe refund failed', { paymentId: payment._id, error: err.message });
         throw new Error('The refund could not be started. Please try again or refund it from the Stripe dashboard.');

@@ -103,28 +103,47 @@ describe('cancelling a tour booking', () => {
     const book = (travelDate, body = {}) => request(app).post('/api/v1/bookings').set('Cookie', cookieFor(user))
         .send({ tour: t._id, travelDate, numberOfTravelers: 1, contactInfo, ...body });
 
-    it('is free until 24 hours before departure and gives a used coupon back', async () => {
+    // Charges depend on the package: a traveller asks, the team decides the refund and cancels
+    it('turns a traveller cancel into a request; the team cancels it and the coupon comes back', async () => {
         await Coupon.insert({ code: 'SAVE10', discountType: 'percent', discountValue: 10, maxUses: 1, expiresAt: new Date(Date.now() + 30 * 864e5) });
         const booked = await book(future(10), { couponCode: 'SAVE10' });
         expect(booked.status).toBe(200);
+        const id = booked.body.data.booking._id;
         expect((await Coupon.findByCode('SAVE10')).usedCount).toBe(1);
 
-        const res = await request(app).patch(`/api/v1/bookings/${booked.body.data.booking._id}/cancel`).set('Cookie', cookieFor(user));
-        expect(res.status).toBe(200);
-        expect(res.body.data.booking.status).toBe('cancelled');
-        expect(res.body.data.booking.cancelledAt).toBeTruthy();
-        expect((await Coupon.findByCode('SAVE10')).usedCount).toBe(0);
-    });
+        const asked = await request(app).patch(`/api/v1/bookings/${id}/cancel`).set('Cookie', cookieFor(user)).send({ reason: 'Family wedding moved' });
+        expect(asked.status).toBe(200);
+        expect(asked.body.data.requested).toBe(true);
+        expect(asked.body.data.booking.status).toBe('confirmed');
+        expect(asked.body.data.booking.cancellationRequestedAt).toBeTruthy();
+        expect(asked.body.data.booking.cancellationReason).toBe('Family wedding moved');
+        expect((await request(app).patch(`/api/v1/bookings/${id}/cancel`).set('Cookie', cookieFor(user))).body.message).toMatch(/already asked/);
 
-    it('is refused for travellers inside the last 24 hours, but allowed for admins', async () => {
-        const booked = await book(future(0));
-        const id = booked.body.data.booking._id;
-        const late = await request(app).patch(`/api/v1/bookings/${id}/cancel`).set('Cookie', cookieFor(user));
-        expect(late.status).toBe(400);
-        expect(late.body.message).toMatch(/24 hours/);
+        const waiting = await request(app).get('/api/v1/admin/bookings?status=requested').set('Cookie', cookieFor(admin));
+        expect(waiting.body.data.statusCounts.requested).toBe(1);
+        expect(waiting.body.data.bookings.map((b) => b._id)).toEqual([id]);
+
         const byAdmin = await request(app).patch(`/api/v1/admin/bookings/${id}`).set('Cookie', cookieFor(admin)).send({ status: 'cancelled' });
         expect(byAdmin.status).toBe(200);
         expect(byAdmin.body.data.booking.status).toBe('cancelled');
+        expect(byAdmin.body.data.booking.cancelledAt).toBeTruthy();
+        const after = await request(app).get('/api/v1/admin/bookings').set('Cookie', cookieFor(admin));
+        expect(after.body.data.statusCounts.requested).toBeUndefined();
+        expect((await Coupon.findByCode('SAVE10')).usedCount).toBe(0);
+    });
+
+    it('lets a traveller ask even on the day of travel', async () => {
+        const booked = await book(future(0));
+        const res = await request(app).patch(`/api/v1/bookings/${booked.body.data.booking._id}/cancel`).set('Cookie', cookieFor(user));
+        expect(res.status).toBe(200);
+        expect(res.body.data.requested).toBe(true);
+    });
+
+    it('cancels an unfinished, unpaid checkout straight away', async () => {
+        const pending = await Booking.insert({ user: user._id, tour: t._id, travelDate: new Date(Date.now() + 10 * 864e5), numberOfTravelers: 1, contactInfo, totalAmount: 1000, status: 'pending' });
+        const res = await request(app).patch(`/api/v1/bookings/${pending._id}/cancel`).set('Cookie', cookieFor(user));
+        expect(res.status).toBe(200);
+        expect(res.body.data.booking.status).toBe('cancelled');
     });
 
     it('marks finished trips as completed', async () => {
