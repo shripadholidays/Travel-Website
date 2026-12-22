@@ -64,8 +64,11 @@ async function restore(token, userId) {
         if (!TABLES.has(table)) continue;
         for (const row of rows) {
             const cols = Object.keys(row).filter((c) => /^[a-z_][a-z0-9_]*$/i.test(c));
+            // Only the same row may be overwritten. If its web address or email now belongs to a newer
+            // record, this fails instead of deleting that record.
             statements.push({
-                sql: `INSERT OR REPLACE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+                sql: `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
+                      ON CONFLICT(id) DO UPDATE SET ${cols.filter((c) => c !== 'id').map((c) => `${c} = excluded.${c}`).join(', ')}`,
                 args: cols.map((c) => row[c]),
             });
             if (table === 'reviews' && row.tour_id) tours.add(row.tour_id);

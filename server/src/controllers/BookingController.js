@@ -10,6 +10,7 @@ const { completePastBookings, populateBooking, BookingError, parseTravelDate, pr
 const payments = require('../services/payments');
 const config = require('../config');
 const { sendAdminAlert } = require('../services/email-service');
+const { isEmail, EMAIL_MESSAGE } = require('../utils/email-address');
 const { formatMoney } = require('../services/currency');
 const { hasPermission, PERMISSIONS } = require('../config/permissions');
 
@@ -28,6 +29,7 @@ exports.createBooking = async (req, res) => {
         const tourId = tourIdField || tourField;
         if (!tourId) return ResponseHandler.fail(res, 400, 'A tour is required to create a booking.');
         const date = parseTravelDate(travelDate);
+        if (contactInfo?.email && !isEmail(contactInfo.email)) return ResponseHandler.fail(res, 400, EMAIL_MESSAGE);
 
         const tour = await TravelDestination.findById(tourId);
         // Draft and hidden tours cannot be booked

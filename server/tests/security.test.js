@@ -344,3 +344,48 @@ describe('admin routes', () => {
         }
     });
 });
+
+describe('second look', () => {
+    const MANY = 'one@example.com, two@example.com';
+    const inquiry = (extra) => request(app).post(`${api}/inquiries`).send({ fullName: 'Asha', email: 'asha@example.com', topic: 'question', message: 'Hello', ...extra });
+
+    it('no form takes several email addresses as one', async () => {
+        const t = await tour();
+        const cookie = cookieOf(await register('asha@example.com'));
+        const tries = {
+            inquiry: await inquiry({ email: MANY }),
+            newsletter: await request(app).post(`${api}/subscribe`).send({ email: MANY }),
+            register: await register('one,two@example.com'),
+            trip: await request(app).post(`${api}/custom-trips`).send({ fullName: 'Asha', email: MANY, stops: [] }),
+            booking: await request(app).post(`${api}/bookings`).set('Cookie', cookie).send(bookingBody(t, { contactInfo: { firstName: 'A', lastName: 'B', email: MANY, phone: '1' } })),
+        };
+        for (const [name, res] of Object.entries(tries)) expect([name, res.status, res.body.message]).toEqual([name, 400, expect.stringMatching(/email/i)]);
+        await inquiry({ email: ' asha@example.com ' }).expect(200);
+    });
+
+    it('refuses oversized contact forms', async () => {
+        await inquiry({ fullName: 'x'.repeat(121) }).expect(400);
+        await inquiry({ message: 'x'.repeat(5001) }).expect(400);
+        await inquiry({ email: { a: 1 } }).expect(400);
+    });
+
+    it('undoing a delete never wipes an article someone else has published since', async () => {
+        const writer = cookieOf(await register('writer@example.com'));
+        await register('other@example.com');
+        const { get } = require('../src/db');
+        const BlogPost = require('../src/models/BlogPost');
+        const id = async (mail) => (await User.findByEmail(mail))._id;
+        const add = async (mail) => BlogPost.insert({ title: 'Goa in winter', slug: 'goa-in-winter', content: '<p>x</p>', excerpt: 'x', coverImage: 'https://x.test/a.jpg', tags: [], author: await id(mail), status: 'draft' });
+        const mine = await add('writer@example.com');
+        const del = await request(app).delete(`${api}/blog/${mine._id}`).set('Cookie', writer).expect(200);
+        const theirs = await add('other@example.com');
+        const undo = await request(app).post(`${api}/undo/${del.body.data.undo.token}`).set('Cookie', writer);
+        expect((await get('SELECT id FROM blog_posts WHERE slug = ?', ['goa-in-winter'])).id).toBe(theirs._id);
+        expect(undo.status).toBe(409);
+    });
+
+    it('keeps full email addresses out of the logs', () => {
+        const src = require('fs').readFileSync(require.resolve('../src/services/email-service'), 'utf8');
+        expect(src).not.toMatch(/to: mailOptions\.to\b/);
+    });
+});

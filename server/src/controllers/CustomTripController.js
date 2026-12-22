@@ -4,6 +4,7 @@ const CustomTrip = require('../models/CustomTrip');
 const SiteSettings = require('../models/SiteSettings');
 const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
+const { isEmail, EMAIL_MESSAGE } = require('../utils/email-address');
 const config = require('../config');
 const { sendCustomTripEmail, sendAdminAlert } = require('../services/email-service');
 const { DEFAULTS, TripError, getCatalogue, normalizeCatalogue, normalizeTrip } = require('../services/trip-builder');
@@ -29,6 +30,7 @@ exports.getBuilder = async (req, res) => {
 exports.createTrip = async (req, res) => {
     try {
         const body = req.body || {};
+        if (body.email && !isEmail(body.email)) return ResponseHandler.fail(res, 400, EMAIL_MESSAGE);
         const trip = normalizeTrip(await getCatalogue(), body);
         const saved = await CustomTrip.insert({
             ...trip,

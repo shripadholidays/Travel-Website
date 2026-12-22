@@ -10,6 +10,7 @@ const { passwordProblem } = require('../utils/password-policy');
 const { maskEmail } = require('../utils/redact');
 const { clientIp } = require('../utils/client-ip');
 const { sendPasswordResetEmail, sendVerificationEmail } = require('../services/email-service');
+const { isEmail } = require('../utils/email-address');
 
 const { jwtSecret, tokenMaxAgeDays, staffTokenMaxAgeDays, cookieName, sidCookieName, cookieSameSite } = config.auth;
 const isProd = config.app.nodeEnv === 'production';
@@ -45,7 +46,6 @@ function publicUser(user) {
     };
 }
 
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 // POST /auth/register
 exports.register = async (req, res) => {
@@ -57,7 +57,7 @@ exports.register = async (req, res) => {
         if (typeof displayName !== 'string' || !displayName.trim() || displayName.trim().length > 80) {
             return ResponseHandler.fail(res, 400, 'Please enter a name of up to 80 characters.');
         }
-        if (typeof email !== 'string' || email.length > 254 || !EMAIL.test(email.trim())) {
+        if (!isEmail(email)) {
             return ResponseHandler.fail(res, 400, 'Please enter a valid email address.');
         }
         const problem = passwordProblem(password, { email, name: displayName });
