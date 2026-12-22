@@ -41,16 +41,19 @@ const LABEL = (fill: string, extra = '') => `<path transform="translate(50 35)" 
  * Balloon parts. The panel seams and the sun lines are real gaps (masked), so the balloon sits on
  * any background, photos included. With label, PYT is written across it in white and the seams
  * stop just short of the letters. navy: a navy balloon, for the orange app icon. mono: all in the
- * text colour, for use inside coloured buttons.
+ * text colour, for use inside coloured buttons. solid: no panel seams and larger letters, so it
+ * looks full and PYT stays readable at small sizes (header on phones, browser tab, app icons).
  */
-export function balloonParts(id: string, label = false, navy = false, mono = false) {
+export function balloonParts(id: string, label = false, navy = false, mono = false, solid = false) {
+    const letters = (fill: string, extra = '') => solid
+        ? `<g transform="translate(50 23) scale(1.15) translate(-50 -23)">${LABEL(fill, extra)}</g>` : LABEL(fill, extra);
     const [a, b, c] = mono ? ['currentColor', 'currentColor', 'currentColor'] : navy ? ['#0F172A', '#0F172A', '#0F172A'] : label ? ['#FB923C', '#F97316', '#EA580C'] : ['#FDBA74', '#F97316', '#EA580C'];
     const defs = `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="-24" x2="0" y2="76"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`
         + `<clipPath id="${id}e"><path d="${ENV}"/></clipPath>`
         + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="-10" y="-40" width="120" height="150"><rect x="-10" y="-40" width="120" height="150" fill="#fff"/>`
-        + `<path d="${SEAMS}" fill="none" stroke="#000" stroke-width="1.6"/>${label ? LABEL('#fff', ' stroke="#fff" stroke-width="7" stroke-linejoin="round"') : ''}</mask>`;
+        + (solid ? '' : `<path d="${SEAMS}" fill="none" stroke="#000" stroke-width="1.6"/>${label ? LABEL('#fff', ' stroke="#fff" stroke-width="7" stroke-linejoin="round"') : ''}`) + '</mask>';
     const body = `<g mask="url(#${id}m)"><g clip-path="url(#${id}e)" fill="url(#${id}g)">${BANDS}</g></g>`
-        + (label ? LABEL('#FFFFFF') : '')
+        + (label ? letters('#FFFFFF') : '')
         + `<path d="M41 76H59L56.5 82H43.5Z" fill="${mono ? 'currentColor' : '#C2410C'}"/>`
         + '<rect x="46.5" y="81.5" width="7" height="3.2" rx="1" fill="currentColor"/>'
         + '<path d="M43 82L40.5 88M47 82L46.5 88M53 82L53.5 88M57 82L59.5 88" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
@@ -61,8 +64,8 @@ export function balloonParts(id: string, label = false, navy = false, mono = fal
 }
 
 /** The balloon on its own (the mascot). viewBox leaves room above and below for floating. */
-export function balloonSvg(id: string, opts: { label?: boolean; mono?: boolean; className?: string } = {}) {
-    const { defs, body } = balloonParts(id, opts.label, false, opts.mono);
+export function balloonSvg(id: string, opts: { label?: boolean; mono?: boolean; solid?: boolean; className?: string } = {}) {
+    const { defs, body } = balloonParts(id, opts.label, false, opts.mono, opts.solid);
     return `<svg viewBox="-2 -28 104 132" class="${opts.className ?? ''}" aria-hidden="true" focusable="false"><defs>${defs}</defs><g class="mascot-body">${body}</g></svg>`;
 }
 
@@ -188,7 +191,7 @@ setTimeout(hide,9000);})();`;
  * fullBleed: square tile for iOS and Android masks, which round the corners themselves.
  */
 export function appIconSvg(opts: { tile: 'navy' | 'light' | 'orange' | 'none'; fullBleed?: boolean; safeZone?: boolean }) {
-    const { defs, body } = balloonParts('ai', true, opts.tile === 'orange');
+    const { defs, body } = balloonParts('ai', true, opts.tile === 'orange', false, true);
     const rx = opts.fullBleed ? 0 : 23;
     const fill = { navy: '#0F172A', light: '#F6F4F1', orange: 'url(#aiT)', none: '' }[opts.tile];
     const rig = opts.tile === 'navy' ? '#FFFFFF' : '#0F172A';
@@ -196,7 +199,7 @@ export function appIconSvg(opts: { tile: 'navy' | 'light' | 'orange' | 'none'; f
         ? '<style>.r{color:#0F172A}@media (prefers-color-scheme:dark){.r{color:#FFFFFF}}</style>' : '';
     const tileGrad = opts.tile === 'orange' ? '<linearGradient id="aiT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>' : '';
     // Android masks can crop to a circle: keep the balloon inside the middle 80%
-    const place = opts.tile === 'none' ? 'translate(11 20.4) scale(.78)' : opts.safeZone ? 'translate(24 30.2) scale(.52)' : 'translate(18 25.4) scale(.64)';
+    const place = opts.tile === 'none' ? 'translate(10 19.7) scale(.8)' : opts.safeZone ? 'translate(24 30.2) scale(.52)' : 'translate(13 21.9) scale(.74)';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${style}<defs>${tileGrad}${defs}</defs>`
         + (opts.tile === 'none' ? '' : `<rect width="100" height="100" rx="${rx}" fill="${fill}"/>`)
         + `<g class="r" color="${rig}" transform="${place}">${body}</g></svg>`;

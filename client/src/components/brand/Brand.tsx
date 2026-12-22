@@ -29,13 +29,15 @@ interface MascotProps {
     label?: boolean;
     /** One colour (the text colour), for use on coloured buttons */
     mono?: boolean;
+    /** Fuller drawing for small sizes: no panel lines, larger PYT */
+    solid?: boolean;
     className?: string;
 }
 
 /** The hot air balloon mascot. Ropes and basket follow the text colour. */
-export const Mascot = ({ size = 56, motion = "float", label = false, mono = false, className }: MascotProps) => {
+export const Mascot = ({ size = 56, motion = "float", label = false, mono = false, solid = false, className }: MascotProps) => {
     const id = useSvgId("ms");
-    const html = useMemo(() => balloonSvg(id, { label, mono, className: "block h-full w-auto overflow-visible" }), [id, label, mono]);
+    const html = useMemo(() => balloonSvg(id, { label, mono, solid, className: "block h-full w-auto overflow-visible" }), [id, label, mono, solid]);
     return (
         <span
             aria-hidden="true"
