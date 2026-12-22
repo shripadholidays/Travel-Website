@@ -19,13 +19,17 @@ production domain, brand name) are done.
    names needs slugs and permanent redirects. Optional.
 5. **Search Console / Bing Webmaster Tools.** Submit `https://planyourtours.com/sitemap.xml` in both.
 
+## Verified live after the deploy (2026-12-23, main d30dc4e)
+
+- `https://planyourtours.com/photo-credits` answers 200.
+- `travel-website-nu-seven.vercel.app` sends `X-Robots-Tag: noindex`; planyourtours.com does not.
+- `api.planyourtours.com` sends `X-Robots-Tag: noindex, nofollow`.
+- New home title, tour titles and hero preload are served; `/blog` is `noindex`; the sitemap has 67 URLs.
+
 ## Unverified (cannot be checked from this machine)
 
 | Check | Why | How to verify |
 |---|---|---|
-| `noindex` on `travel-website-nu-seven.vercel.app` | Only Vercel applies `vercel.json` | After deploy: `curl -I https://travel-website-nu-seven.vercel.app/` shows `X-Robots-Tag: noindex` |
-| `/photo-credits` answers 200 live | Needs the deploy | `curl -I https://planyourtours.com/photo-credits` |
-| API `X-Robots-Tag` live | Needs Render to deploy | `curl -I https://api.planyourtours.com/health` |
 | Lab speed after the fixes | Needs the deploy; PageSpeed daily quota used up | PageSpeed Insights on `/` and a tour page |
 | Core Web Vitals field data (LCP, INP, CLS at p75) | Not enough real traffic in Chrome's data | PageSpeed Insights "real users" section, or Search Console, once traffic builds |
 | Rich Results Test / Schema Markup Validator | External tools | Test `/`, a tour, `/faq` |
