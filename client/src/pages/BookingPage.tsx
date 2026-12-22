@@ -27,6 +27,8 @@ import { toast } from "sonner";
 import { CheckoutPayment } from "@/components/payment/CheckoutPayment";
 import type { PaymentCheckout, PaymentResult } from "@/lib/checkout";
 import { TripAddons } from "@/components/travel/TripAddons";
+import { usePublicSettings } from "@/hooks/use-settings";
+import { advanceOptions, splitTotal } from "@/lib/advance-payment";
 
 const steps = ['Traveller Details', 'Add-ons', 'Review & Pay', 'Success'];
 
@@ -58,6 +60,10 @@ export const BookingPage = () => {
     const inPay = (amount: number, from = 'USD') => Math.round(convert(amount, from, currency) * 100) / 100;
     const money = (amount: number) => formatMoney(amount, currency);
     const createBooking = useCreateBooking();
+    const { data: settingsData } = usePublicSettings();
+    const advanceChoices = advanceOptions(settingsData?.settings?.advancePayment);
+    // null = pay in full; a number = that percentage now, the rest in cash on the trip
+    const [advancePercent, setAdvancePercent] = useState<number | null>(null);
 
     const { tourId, date, guests, choice: chosenOnTour } = (location.state as { tourId?: string; date?: string; guests?: number; choice?: PackageChoice }) || {};
 
@@ -140,6 +146,8 @@ export const BookingPage = () => {
     const subtotal = liveSubtotal;
     const couponDiscount = appliedCoupon?.discount ?? 0;
     const totalAmount = Math.max(0, Math.round((subtotal - couponDiscount) * 100) / 100);
+    const plan = advanceChoices.includes(advancePercent ?? -1) ? advancePercent : null;
+    const split = splitTotal(totalAmount, plan);
 
     const handleApplyCoupon = async () => {
         const code = couponCode.trim();
@@ -183,6 +191,7 @@ export const BookingPage = () => {
                 addons: selectedAddons.map(a => ({ name: a.name })),
                 choice: tour.packageOptions ? choice : undefined,
                 couponCode: appliedCoupon?.code,
+                ...(plan ? { paymentPlan: 'advance' as const, advancePercent: plan } : { paymentPlan: 'full' as const }),
                 // Charged in the currency the traveller is viewing
                 currency,
                 specialRequests: specialRequests || undefined,
@@ -457,6 +466,37 @@ export const BookingPage = () => {
                                     </div>
                                 </div>
 
+                                {advanceChoices.length > 0 && totalAmount > 0 && (
+                                    <fieldset className="mb-6" disabled={!!checkout}>
+                                        <legend className="font-bold mb-1">How would you like to pay?</legend>
+                                        <p className="text-sm text-muted-foreground mb-3">Pay a part now to confirm your booking, and the rest in cash during the trip, on the day it starts.</p>
+                                        <div className="grid gap-2 sm:grid-cols-2">
+                                            {[null, ...advanceChoices].map((pct) => {
+                                                const s = splitTotal(totalAmount, pct);
+                                                const active = plan === pct;
+                                                return (
+                                                    <label
+                                                        key={pct ?? 'full'}
+                                                        className={cn(
+                                                            "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-orange",
+                                                            active ? "border-brand-orange bg-brand-orange/5" : "border-slate-200 hover:border-slate-300",
+                                                            checkout && "cursor-default opacity-70"
+                                                        )}
+                                                    >
+                                                        <input type="radio" name="payment-plan" className="mt-1 accent-[#C2410C]" checked={active} onChange={() => setAdvancePercent(pct)} />
+                                                        <span className="min-w-0">
+                                                            <span className="block font-semibold text-brand-blue">{pct ? `Pay ${pct}% now` : "Pay in full"}</span>
+                                                            <span className="block text-sm text-muted-foreground tabular-nums">
+                                                                {pct ? <>{money(s.now)} now, {money(s.later)} in cash on the trip</> : <>{money(s.now)} now, nothing later</>}
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+                                    </fieldset>
+                                )}
+
                                 {checkout ? (
                                     <div>
                                         <h3 className="font-bold mb-4 flex items-center gap-2"><Lock className="w-4 h-4 text-brand-orange" /> Payment</h3>
@@ -469,7 +509,7 @@ export const BookingPage = () => {
                                     </div>
                                 ) : (
                                     <p className="text-sm text-muted-foreground bg-slate-50 rounded-xl p-4 text-center">
-                                        Click <span className="font-semibold text-brand-blue">Confirm &amp; Pay</span> below to complete your booking.
+                                        Click <span className="font-semibold text-brand-blue">Confirm &amp; pay</span> below to complete your booking.
                                     </p>
                                 )}
                             </motion.div>
@@ -487,7 +527,9 @@ export const BookingPage = () => {
                                 <p className="text-muted-foreground mb-2 text-lg">Your journey begins now.</p>
                                 <p className="text-muted-foreground mb-8">
                                     We'll email your confirmation to {contactInfo.email}.
-                                    {confirmed && <> Total charged: <span className="font-semibold text-brand-blue">{formatMoney(confirmed.totalAmount, confirmed.currency)}</span>.</>}
+                                    {confirmed && (confirmed.paymentPlan === 'advance' && (confirmed.balanceAmount ?? 0) > 0
+                                        ? <> Paid now: <span className="font-semibold text-brand-blue">{formatMoney(confirmed.advanceAmount ?? 0, confirmed.currency)}</span>. Please keep <span className="font-semibold text-brand-blue">{formatMoney(confirmed.balanceAmount ?? 0, confirmed.currency)}</span> ready in cash for the day your trip starts.</>
+                                        : <> Total charged: <span className="font-semibold text-brand-blue">{formatMoney(confirmed.totalAmount, confirmed.currency)}</span>.</>)}
                                 </p>
 
                                 {bookingId && (
@@ -528,7 +570,7 @@ export const BookingPage = () => {
                             <Button
                                 onClick={handleNext}
                                 disabled={isSubmitting}
-                                className="bg-brand-orange hover:bg-brand-orange/90 group"
+                                className="bg-brand-orange hover:bg-brand-orange-deep group"
                             >
                                 {isSubmitting ? (
                                     <>
@@ -536,7 +578,7 @@ export const BookingPage = () => {
                                         Processing...
                                     </>
                                 ) : currentStep === 2 ? (
-                                    'Confirm & Pay'
+                                    totalAmount > 0 ? `Confirm & pay ${money(split.now)}` : 'Confirm booking'
                                 ) : (
                                     <>
                                         Next Step
@@ -651,6 +693,12 @@ export const BookingPage = () => {
                                     <span className="font-bold text-brand-blue">Total</span>
                                     <span className="text-2xl font-bold font-display text-brand-orange">{money(totalAmount)}</span>
                                 </div>
+                                {plan && (
+                                    <dl className="-mt-1 space-y-1 rounded-xl bg-brand-orange/5 p-3 text-sm">
+                                        <div className="flex justify-between font-semibold text-brand-blue"><dt>Pay now ({plan}%)</dt><dd className="tabular-nums">{money(split.now)}</dd></div>
+                                        <div className="flex justify-between text-muted-foreground"><dt>In cash on the trip</dt><dd className="tabular-nums">{money(split.later)}</dd></div>
+                                    </dl>
+                                )}
                                 <p className="text-xs text-muted-foreground -mt-2 text-right">
                                     You pay in {currency}.{tour.currency !== currency && ` The tour is priced in ${tour.currency} and converted at today's rate.`}
                                 </p>

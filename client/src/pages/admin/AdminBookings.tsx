@@ -14,7 +14,8 @@ import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, PageHeader, SearchField, StatusPill, StatusTabs, TableFooter, type Tone } from "@/components/admin/AdminUI";
-import { useAdminBookings, useUpdateBookingStatus, toQuery, type BookingStatus } from "@/hooks/use-admin";
+import { useAdminBookings, useUpdateBookingStatus, useMarkBalance, toQuery, type BookingStatus } from "@/hooks/use-admin";
+import { cashBalance } from "@/lib/advance-payment";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/services/api";
 import { describePackageChoice } from "@/lib/package-options";
@@ -39,6 +40,8 @@ import { money } from "@/lib/tour-status";
 // Every amount on a booking is in the currency it was charged in
 const amount = (n: number, b: Booking) => money(n, b.currency || "USD", 2);
 const ref = (b: Booking) => b._id.slice(-8).toUpperCase();
+// What went through the card: the advance for advance bookings, otherwise the total
+const paidOnline = (b: Booking) => (b.paymentPlan === "advance" ? b.advanceAmount ?? 0 : b.totalAmount);
 const tourOf = (b: Booking) => (typeof b.tour === "object" && b.tour ? (b.tour as Tour) : null);
 
 export const AdminBookings = () => {
@@ -58,23 +61,33 @@ export const AdminBookings = () => {
 
     const { data, isLoading, isFetching } = useAdminBookings({ search: debounced, status, page });
     const updateStatus = useUpdateBookingStatus();
+    const markBalance = useMarkBalance();
+    const toggleCash = async (b: Booking, received: boolean) => {
+        try {
+            const res = await markBalance.mutateAsync({ id: b._id, received });
+            setDetail(res.booking);
+            toast.success(received ? `Cash balance for ${ref(b)} marked as received.` : `Cash balance for ${ref(b)} marked as not received.`);
+        } catch (err) {
+            toast.error((err as Error).message || "Failed to update the cash balance");
+        }
+    };
     const [cancelTarget, setCancelTargetState] = useState<Booking | null>(null);
     const [refund, setRefund] = useState("");
     // Cancelling starts from a full refund; the team lowers it to match the package's charges
     const setCancelTarget = (b: Booking | null) => {
         setCancelTargetState(b);
-        setRefund(b ? String(b.status === "confirmed" ? b.totalAmount : 0) : "");
+        setRefund(b ? String(b.status === "confirmed" ? paidOnline(b) : 0) : "");
     };
     const refundValue = Number(refund);
-    const refundValid = refund.trim() !== "" && Number.isFinite(refundValue) && refundValue >= 0 && (!cancelTarget || refundValue <= cancelTarget.totalAmount);
+    const refundValid = refund.trim() !== "" && Number.isFinite(refundValue) && refundValue >= 0 && (!cancelTarget || refundValue <= paidOnline(cancelTarget));
     const [detail, setDetail] = useState<Booking | null>(null);
     const [exporting, setExporting] = useState(false);
 
     const bookings = data?.bookings ?? [];
     const counts = data?.statusCounts ?? {};
     const changes = data?.statusChanges;
-    // "requested" overlaps the statuses, so it is left out of the total
-    const total = Object.entries(counts).reduce((s, [k, n]) => (k === "requested" ? s : s + (n ?? 0)), 0);
+    // "requested" and "cashDue" overlap the statuses, so they are left out of the total
+    const total = Object.entries(counts).reduce((s, [k, n]) => (k === "requested" || k === "cashDue" ? s : s + (n ?? 0)), 0);
 
     const changeStatus = async (booking: Booking, next: BookingStatus, refundAmount?: number) => {
         const toastId = toast.loading("Updating booking…");
@@ -145,6 +158,7 @@ export const AdminBookings = () => {
                             { id: "completed", label: "Completed", count: counts.completed ?? 0 },
                             { id: "cancelled", label: "Cancelled", count: counts.cancelled ?? 0 },
                             ...((counts as Record<string, number>).requested ? [{ id: "requested", label: "Cancel requests", count: (counts as Record<string, number>).requested, tone: "orange" as const }] : []),
+                            ...((counts as Record<string, number>).cashDue ? [{ id: "cashDue", label: "Cash due", count: (counts as Record<string, number>).cashDue, tone: "orange" as const }] : []),
                         ]}
                     />
                     <div className="flex items-center gap-3">
@@ -192,6 +206,9 @@ export const AdminBookings = () => {
                                                 <StatusPill tone={STATUS[b.status].tone}>{STATUS[b.status].label}</StatusPill>
                                                 {b.cancellationRequestedAt && (b.status === "pending" || b.status === "confirmed") && (
                                                     <span className="block mt-1"><StatusPill tone="amber">Cancel requested</StatusPill></span>
+                                                )}
+                                                {cashBalance(b).due && b.status !== "pending" && (
+                                                    <span className="block mt-1"><StatusPill tone="amber">{amount(b.balanceAmount ?? 0, b)} cash due</StatusPill></span>
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -259,10 +276,29 @@ export const AdminBookings = () => {
                                         {detail.tourCurrency && detail.tourCurrency !== detail.currency && (
                                             <p className="text-xs text-muted-foreground">Tour priced at {money(detail.unitPrice && detail.exchangeRate ? detail.unitPrice / detail.exchangeRate : 0, detail.tourCurrency)} per person, charged in {detail.currency} at 1 {detail.tourCurrency} = {detail.exchangeRate?.toFixed(4)} {detail.currency}.</p>
                                         )}
-                                        <div className="flex justify-between border-t pt-1 font-semibold"><dt>Total charged</dt><dd className="tabular-nums">{amount(detail.totalAmount, detail)}</dd></div>
+                                        <div className="flex justify-between border-t pt-1 font-semibold"><dt>{detail.paymentPlan === "advance" ? "Trip total" : "Total charged"}</dt><dd className="tabular-nums">{amount(detail.totalAmount, detail)}</dd></div>
                                         {!!detail.refundedAmount && <div className="flex justify-between text-muted-foreground"><dt>Refunded</dt><dd className="tabular-nums">{amount(detail.refundedAmount, detail)}</dd></div>}
                                     </dl>
                                 </div>
+                                {cashBalance(detail).has && (
+                                    <div className={cashBalance(detail).paid ? "rounded-xl border border-green-200 bg-green-50 p-3 text-green-900" : "rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900"}>
+                                        <p className="font-semibold">
+                                            {detail.advancePercent}% advance: {amount(detail.advanceAmount ?? 0, detail)} {detail.status === "pending" ? "not paid yet" : "paid online"}
+                                        </p>
+                                        <p className="mt-0.5">
+                                            {cashBalance(detail).paid
+                                                ? <>Cash balance of {amount(detail.balanceAmount ?? 0, detail)} received{detail.balancePaidAt && ` on ${format(new Date(detail.balancePaidAt), "d MMM yyyy")}`}.</>
+                                                : <>Collect {amount(detail.balanceAmount ?? 0, detail)} in cash on the trip.</>}
+                                        </p>
+                                        {detail.status !== "pending" && (
+                                            <Button size="sm" variant={cashBalance(detail).paid ? "outline" : "default"} disabled={markBalance.isPending}
+                                                className={cashBalance(detail).paid ? "mt-2" : "mt-2 bg-brand-blue"}
+                                                onClick={() => toggleCash(detail, !cashBalance(detail).paid)}>
+                                                {cashBalance(detail).paid ? "Undo: not received" : `Cash balance received`}
+                                            </Button>
+                                        )}
+                                    </div>
+                                )}
                                 {detail.cancellationRequestedAt && (detail.status === "pending" || detail.status === "confirmed") && (
                                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900">
                                         <p className="font-semibold">Traveller asked to cancel on {format(new Date(detail.cancellationRequestedAt), "d MMM yyyy, HH:mm")}</p>
@@ -311,12 +347,12 @@ export const AdminBookings = () => {
                 {cancelTarget && (
                     <div className="space-y-1.5">
                         <label htmlFor="refund-amount" className="text-sm font-medium">Refund to the traveller ({cancelTarget.currency || "USD"})</label>
-                        <Input id="refund-amount" type="number" inputMode="decimal" min={0} max={cancelTarget.totalAmount} step="any"
+                        <Input id="refund-amount" type="number" inputMode="decimal" min={0} max={paidOnline(cancelTarget)} step="any"
                             value={refund} onChange={(e) => setRefund(e.target.value)} aria-invalid={!refundValid} />
                         <p className={refundValid ? "text-xs text-muted-foreground" : "text-xs text-red-600"}>
                             {refundValid
-                                ? `Paid ${amount(cancelTarget.totalAmount, cancelTarget)}. Enter 0 for no refund. Only online card payments are refunded here.`
-                                : `Enter an amount from 0 to ${amount(cancelTarget.totalAmount, cancelTarget)}.`}
+                                ? `Paid online ${amount(paidOnline(cancelTarget), cancelTarget)}. Enter 0 for no refund. Only online card payments are refunded here; give back any cash yourself.`
+                                : `Enter an amount from 0 to ${amount(paidOnline(cancelTarget), cancelTarget)}.`}
                         </p>
                     </div>
                 )}

@@ -2,6 +2,7 @@ const { all, get } = require('../db');
 const { validationText } = require('../db/errors');
 const SiteSettings = require('../models/SiteSettings');
 const payments = require('../services/payments');
+const { checkAdvanceSettings } = require('../services/advance-payment');
 const ResponseHandler = require('../utils/response-handler');
 const { hasPermission, PERMISSIONS, STAFF_ROLES } = require('../config/permissions');
 const logger = require('../utils/logger');
@@ -17,7 +18,7 @@ const PUBLIC_FIELDS = [
     'companyName', 'contactEmail', 'contactPhone', 'address',
     'socialLinks', 'footer', 'footerExploreLinks', 'footerCompanyLinks',
     'navLinks', 'offerBar', 'heroSlides', 'promoSlides', 'planTrip',
-    'testimonials', 'supportSection', 'faqs', 'aboutPage', 'features',
+    'testimonials', 'supportSection', 'faqs', 'aboutPage', 'features', 'advancePayment',
 ];
 
 // GET /settings (public)
@@ -106,7 +107,7 @@ const CONTENT_KEYS = [
 ];
 const SYSTEM_KEYS = [
     'companyName', 'contactEmail', 'contactPhone', 'address',
-    'socialLinks', 'footer', 'features', 'travelMarkup', 'currency', 'payments',
+    'socialLinks', 'footer', 'features', 'travelMarkup', 'currency', 'payments', 'advancePayment',
 ];
 const UPDATABLE = [...SYSTEM_KEYS, ...CONTENT_KEYS];
 
@@ -151,6 +152,12 @@ exports.updateSettings = async (req, res) => {
         }
         if (req.body.payments !== undefined && !payments.CHOICES.includes(req.body.payments?.gateway)) {
             return ResponseHandler.fail(res, 400, 'Pick Automatic, Razorpay or Stripe.');
+        }
+        if (req.body.advancePayment !== undefined) {
+            const a = req.body.advancePayment || {};
+            if (a.percents) a.percents = a.percents.map(Number);
+            const problem = checkAdvanceSettings({ enabled: !!a.enabled, ...a });
+            if (problem) return ResponseHandler.fail(res, 400, problem);
         }
         if (req.body.currency) {
             const problem = checkCurrency(req.body.currency);

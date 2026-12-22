@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import type { Tour } from "@/types";
 import { withChoice } from "@/lib/package-options";
 import { TourOptionsPicker } from "@/components/tour/TourOptionsPicker";
+import { usePublicSettings } from "@/hooks/use-settings";
+import { advanceOptions, splitTotal } from "@/lib/advance-payment";
 
 /** Price, date, guests and Book Now — the sidebar of the details page and the modal. */
 export const TourBookingPanel = ({ tour, booking, actions, compact, className }: {
@@ -23,6 +25,9 @@ export const TourBookingPanel = ({ tour, booking, actions, compact, className }:
     className?: string;
 }) => {
     const { formatPrice } = useCurrency();
+    const { data: settingsData } = usePublicSettings();
+    // The smallest advance on offer, to mention under the total (none when switched off)
+    const lowestAdvance = advanceOptions(settingsData?.settings?.advancePayment)[0] ?? null;
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const dateTriggerRef = useRef<HTMLButtonElement>(null);
     const { date, setDate, guests, setGuests, choice, setChoice, bookState } = booking;
@@ -135,10 +140,15 @@ export const TourBookingPanel = ({ tour, booking, actions, compact, className }:
                         <span className="font-bold text-brand-blue">Total</span>
                         <span className="text-2xl font-bold font-display text-brand-orange tabular-nums">{formatPrice(totalPrice, tour.currency)}</span>
                     </div>
+                    {lowestAdvance && totalPrice > 0 && (
+                        <p className="text-xs text-muted-foreground text-right">
+                            Or pay {lowestAdvance}% now ({formatPrice(splitTotal(totalPrice, lowestAdvance).now, tour.currency)}), the rest in cash on the trip
+                        </p>
+                    )}
                 </div>
             </div>
 
-            <Button asChild className={cn("w-full font-bold bg-brand-orange hover:bg-brand-orange/90 shadow-lg shadow-brand-orange/20 rounded-2xl group relative overflow-hidden text-white", compact ? "h-12 text-base" : "h-14 text-lg")}>
+            <Button asChild className={cn("w-full font-bold bg-brand-orange hover:bg-brand-orange-deep shadow-lg shadow-brand-orange/20 rounded-2xl group relative overflow-hidden text-white", compact ? "h-12 text-base" : "h-14 text-lg")}>
                 <Link
                     to="/book"
                     state={bookState}

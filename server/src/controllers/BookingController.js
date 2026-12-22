@@ -8,6 +8,8 @@ const ResponseHandler = require('../utils/response-handler');
 const logger = require('../utils/logger');
 const { completePastBookings, populateBooking, BookingError, parseTravelDate, priceBooking, confirmBooking, cancelBooking: cancelBookingWithRefund, requestCancellation, travellerCanCancelDirectly } = require('../services/booking-service');
 const payments = require('../services/payments');
+const SiteSettings = require('../models/SiteSettings');
+const { splitPayment } = require('../services/advance-payment');
 const config = require('../config');
 const { formatMoney } = require('../services/currency');
 const { hasPermission, PERMISSIONS } = require('../config/permissions');
@@ -20,7 +22,8 @@ exports.createBooking = async (req, res) => {
     try {
         const {
             tour: tourField, tourId: tourIdField, travelDate, numberOfTravelers,
-            contactInfo, addons, specialRequests, couponCode, currency: requestedCurrency, choice
+            contactInfo, addons, specialRequests, couponCode, currency: requestedCurrency, choice,
+            paymentPlan, advancePercent,
         } = req.body;
 
         // Accept either `tour` or `tourId` from the client.
@@ -42,6 +45,8 @@ exports.createBooking = async (req, res) => {
         // Prices, add-ons and coupons are all worked out here, never trusted from the client.
         const pricing = await priceBooking({ tour, numberOfTravelers, addons, couponCode, currency: requestedCurrency, choice });
         const { currency } = pricing;
+        // Pay in full now, or an advance now and the rest in cash on the trip
+        const split = splitPayment(pricing.totalAmount, { plan: paymentPlan, percent: advancePercent }, await SiteSettings.load());
 
         const booking = await Booking.insert({
             user: req.user._id,
@@ -65,6 +70,7 @@ exports.createBooking = async (req, res) => {
             exchangeRate: pricing.exchangeRate,
             baseCurrency: pricing.baseCurrency,
             baseAmount: pricing.baseAmount,
+            ...split,
             specialRequests,
             status: 'pending'
         });
@@ -77,8 +83,9 @@ exports.createBooking = async (req, res) => {
         } else {
             try {
                 // An order for exactly this amount; the browser pays it in Razorpay Checkout or Stripe's form
+                // Only the advance is charged online when the traveller chose to pay the rest in cash
                 checkout = await gateway.createCheckout({
-                    amount: pricing.totalAmount,
+                    amount: split.advanceAmount,
                     currency,
                     receipt: `booking_${booking._id}`,
                     notes: { bookingId: booking._id, userId: String(req.user._id), tour: tour.title.slice(0, 200) },
@@ -93,7 +100,7 @@ exports.createBooking = async (req, res) => {
                 const payment = await Payment.insert({
                     booking: booking._id,
                     user: req.user._id,
-                    amount: pricing.totalAmount,
+                    amount: split.advanceAmount,
                     currency,
                     method: gateway.name,
                     gatewayOrderId: checkout.orderId,
@@ -225,7 +232,15 @@ exports.getAllBookings = async (req, res) => {
         requests.add(OPEN_REQUEST);
         const requested = await Booking.count(requests.sql, requests.args);
         if (requested) statusCounts.requested = requested;
+        // Trips paid with an advance whose cash balance the team still has to collect
+        const CASH_DUE = "payment_plan = 'advance' AND balance_amount > 0 AND balance_paid_at IS NULL AND status IN ('confirmed', 'completed')";
+        const dues = new Where();
+        if (where.sql) dues.add(where.sql, ...where.args);
+        dues.add(CASH_DUE);
+        const cashDue = await Booking.count(dues.sql, dues.args);
+        if (cashDue) statusCounts.cashDue = cashDue;
         if (status === 'requested') where.add(OPEN_REQUEST);
+        else if (status === 'cashDue') where.add(CASH_DUE);
         else if (status && status !== 'all') where.add('status = ?', status);
 
         const [bookings, total] = await Promise.all([
@@ -289,5 +304,30 @@ exports.updateBookingStatus = async (req, res) => {
         if (err instanceof BookingError) return ResponseHandler.fail(res, err.status, err.message);
         logger.error('Error updating booking status', { error: err.message });
         return ResponseHandler.error(res, 500, 'Failed to update booking status');
+    }
+};
+
+// PATCH /admin/bookings/:id/balance  { received: true | false }
+// The traveller paid an advance online; the team collects the rest in cash on the trip and marks it here.
+exports.markBalance = async (req, res) => {
+    try {
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) return ResponseHandler.fail(res, 404, 'Booking not found');
+        if (booking.paymentPlan !== 'advance' || !(booking.balanceAmount > 0)) {
+            return ResponseHandler.fail(res, 400, 'This booking was paid in full; there is no cash balance.');
+        }
+        if (booking.status === 'cancelled' || booking.status === 'pending') {
+            return ResponseHandler.fail(res, 400, booking.status === 'cancelled' ? 'This booking is cancelled.' : 'The advance has not been paid yet.');
+        }
+        const received = req.body?.received !== false;
+        booking.balancePaidAt = received ? new Date() : null;
+        await Booking.save(booking);
+        await populateBooking(booking, 'title location price currency');
+        return ResponseHandler.success(res, { booking }, received
+            ? `Cash balance of ${formatMoney(booking.balanceAmount, booking.currency)} marked as received.`
+            : 'Cash balance marked as not received.');
+    } catch (err) {
+        logger.error('Error updating cash balance', { error: err.message });
+        return ResponseHandler.error(res, 500, 'Failed to update the cash balance');
     }
 };

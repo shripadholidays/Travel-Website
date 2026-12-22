@@ -27,6 +27,7 @@ import { useUpdateProfile } from "@/hooks/use-auth";
 import { api } from "@/services/api";
 import { CANCELLATION_POLICY, bookingReference, cancellationState } from "@/lib/bookings";
 import { CancelBookingDialog } from "@/components/booking/CancelBookingDialog";
+import { cashBalance } from "@/lib/advance-payment";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -184,6 +185,11 @@ export const Dashboard = () => {
                         )}
                         {booking.status === 'cancelled' && (booking.refundedAmount ?? 0) > 0 && (
                             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Refunded</span>
+                        )}
+                        {cashBalance(booking).due && (
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 tabular-nums">
+                                {new Intl.NumberFormat('en-US', { style: 'currency', currency: booking.currency || 'USD' }).format(booking.balanceAmount ?? 0)} in cash on the trip
+                            </span>
                         )}
                         {cancel.requested && (
                             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">Cancellation requested</span>

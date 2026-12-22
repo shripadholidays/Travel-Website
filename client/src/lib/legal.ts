@@ -1,6 +1,6 @@
 // Privacy policy and terms of service text, shared by the pages and the build-time prerender.
 
-export const LEGAL_UPDATED = 'December 2026';
+export const LEGAL_UPDATED = "23 December 2026";
 
 export const PRIVACY_SECTIONS = [
     {
@@ -44,7 +44,7 @@ export const TERMS_SECTIONS = [
     },
     {
         title: "2. Bookings & Payments",
-        body: "All bookings are subject to availability and confirmation. Prices are shown in your selected currency and may change until a booking is confirmed. Payment is required to secure your reservation, either online or as arranged with our team.",
+        body: "All bookings are subject to availability and confirmation. Prices are shown in your selected currency and may change until a booking is confirmed. Payment is required to secure your reservation, either online or as arranged with our team. Where offered, you can pay part of the price online as an advance when you book and the rest in cash during the trip, on the day it starts; your booking confirmation shows both amounts.",
     },
     {
         title: "3. Cancellations & Refunds",

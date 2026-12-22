@@ -34,6 +34,13 @@ const Booking = defineTable({
         // The traveller asked to cancel (charges depend on the package, so the team decides the refund)
         cancellationRequestedAt: { type: 'date', col: 'cancellation_requested_at' },
         cancellationReason: { type: 'text', col: 'cancellation_reason' },
+        // How the traveller pays: 'full' online now, or 'advance': advancePercent online now
+        // (advanceAmount) and the rest (balanceAmount) in cash on the trip, marked received by staff
+        paymentPlan: { type: 'text', enum: ['full', 'advance'], default: 'full' },
+        advancePercent: 'int',
+        advanceAmount: 'number',
+        balanceAmount: { type: 'number', default: 0 },
+        balancePaidAt: 'date',
         // What went back to the traveller's card when the booking was cancelled
         refundedAmount: { type: 'number', default: 0 },
     },

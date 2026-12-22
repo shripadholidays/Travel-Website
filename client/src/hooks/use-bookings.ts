@@ -17,6 +17,9 @@ interface CreateBookingPayload {
     currency?: string;
     // Add-ons and coupons are priced by the server
     addons?: { name: string }[];
+    /** Pay in full now, or an advance now (one of the offered percentages) and the rest in cash on the trip */
+    paymentPlan?: 'full' | 'advance';
+    advancePercent?: number;
     couponCode?: string;
     /** Trip length and hotel class; the server prices them */
     choice?: { duration?: number; hotelClass?: string };

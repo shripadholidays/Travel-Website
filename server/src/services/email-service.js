@@ -137,10 +137,21 @@ const sendBookingConfirmation = async (booking, userEmail) => {
                 ['Travel date', longDate(booking.travelDate)],
                 ['Travellers', booking.numberOfTravelers],
                 ['Package', pkg],
-                ['Total paid', money(booking.totalAmount, booking.currency)],
+                ...(booking.paymentPlan === 'advance' && booking.balanceAmount > 0
+                    ? [
+                        ['Trip total', money(booking.totalAmount, booking.currency)],
+                        [`Advance paid (${booking.advancePercent}%)`, money(booking.advanceAmount, booking.currency)],
+                        ['To pay in cash on the trip', money(booking.balanceAmount, booking.currency)],
+                    ]
+                    : [['Total paid', money(booking.totalAmount, booking.currency)]]),
             ],
             button: siteUrl() ? { label: 'View your booking', url: `${siteUrl()}/bookings/${booking._id}` } : undefined,
-            after: ['A travel specialist will get in touch before your trip with pickup times and anything else you need to know.'],
+            after: [
+                ...(booking.paymentPlan === 'advance' && booking.balanceAmount > 0
+                    ? [`Please keep ${money(booking.balanceAmount, booking.currency)} ready in cash: our team collects it during the trip, on the day it starts.`]
+                    : []),
+                'A travel specialist will get in touch before your trip with pickup times and anything else you need to know.',
+            ],
             reason: 'You are receiving this because you booked a trip with us.',
         }),
     });

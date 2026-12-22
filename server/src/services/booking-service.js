@@ -18,12 +18,7 @@ const ADDON_CATALOG = {
     'Photo Package': 100,
 };
 
-class BookingError extends Error {
-    constructor(status, message) {
-        super(message);
-        this.status = status;
-    }
-}
+const { BookingError } = require('./booking-errors');
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -131,6 +126,10 @@ async function confirmBooking(booking) {
             ['Travellers', booking.numberOfTravelers],
             ['Package', describeChoice(booking.packageChoice)],
             ['Total', formatMoney(booking.totalAmount, booking.currency)],
+            ...(booking.paymentPlan === 'advance' && booking.balanceAmount > 0
+                ? [['Paid online', `${formatMoney(booking.advanceAmount, booking.currency)} (${booking.advancePercent}% advance)`],
+                    ['Collect in cash on the trip', formatMoney(booking.balanceAmount, booking.currency)]]
+                : []),
             ['Coupon', booking.coupon?.code],
         ], { replyTo: email });
     } catch (err) {

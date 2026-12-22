@@ -105,3 +105,13 @@ export function useActivity(params: { resource?: string; page?: number } = {}) {
         placeholderData: keepPreviousData,
     });
 }
+
+/** Marks a booking's cash balance (advance bookings) as collected on the trip, or not. */
+export function useMarkBalance() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, received }: { id: string; received: boolean }) =>
+            api.patch<{ booking: Booking }>(`/admin/bookings/${id}/balance`, { received }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'bookings'] }),
+    });
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addDays, format } from "date-fns";
 import { CANCELLATION_POLICY, bookingReference, cancellationState } from "@/lib/bookings";
+import { cashBalance } from "@/lib/advance-payment";
 import {
     ArrowLeft, CalendarDays, CalendarPlus, Check, MapPin, MessageCircle, Printer, Users, X, Mail, Phone, BedDouble } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,7 @@ export const BookingReceipt = () => {
     const packageLine = describePackageChoice(booking.packageChoice);
     const subtotal = booking.subtotalAmount ?? booking.totalAmount;
     const cancel = cancellationState(booking);
+    const cash = cashBalance(booking);
     const isOwner = typeof booking.user === "object" ? booking.user._id === user?._id : booking.user === user?._id;
     const helpLink = `/contact?topic=booking&about=${encodeURIComponent(`Booking ${ref}${tour ? ` · ${tour.title}` : ""}`)}`;
 
@@ -170,10 +172,24 @@ export const BookingReceipt = () => {
                                         <Line label={`Coupon ${booking.coupon.code}`} value={`−${money(booking.coupon.discount)}`} className="text-green-700" />
                                     </>
                                 )}
-                                <div className="border-t border-slate-100 pt-3 mt-3 flex justify-between text-base font-bold">
-                                    <dt>{booking.status === "pending" ? "Total due" : "Total paid"}</dt>
-                                    <dd>{money(booking.totalAmount)}</dd>
-                                </div>
+                                {cash.has ? (
+                                    <>
+                                        <div className="border-t border-slate-100 pt-3 mt-3 flex justify-between text-base font-bold">
+                                            <dt>Trip total</dt>
+                                            <dd>{money(booking.totalAmount)}</dd>
+                                        </div>
+                                        <Line label={`Advance ${booking.status === "pending" ? "due now" : "paid online"} (${booking.advancePercent}%)`} value={money(booking.advanceAmount ?? 0)} />
+                                        <div className={cn("flex justify-between rounded-xl px-3 py-2 font-semibold", cash.paid ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900")}>
+                                            <dt>{cash.paid ? "Cash balance received" : "To pay in cash on the trip"}</dt>
+                                            <dd className="tabular-nums">{money(booking.balanceAmount ?? 0)}</dd>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="border-t border-slate-100 pt-3 mt-3 flex justify-between text-base font-bold">
+                                        <dt>{booking.status === "pending" ? "Total due" : "Total paid"}</dt>
+                                        <dd>{money(booking.totalAmount)}</dd>
+                                    </div>
+                                )}
                                 <p className="text-xs text-muted-foreground">Charged in {booking.currency || "USD"}. Booked on {format(new Date(booking.createdAt), "d MMM yyyy")}.</p>
                             </dl>
                         </section>

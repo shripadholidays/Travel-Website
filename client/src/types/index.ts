@@ -130,6 +130,13 @@ export interface Booking {
     specialRequests?: string;
     cancelledAt?: string;
     refundedAmount?: number;
+    /** 'full': paid online in full. 'advance': advancePercent paid online, balanceAmount in cash on the trip */
+    paymentPlan?: 'full' | 'advance';
+    advancePercent?: number | null;
+    advanceAmount?: number;
+    balanceAmount?: number;
+    /** When the team collected the cash balance */
+    balancePaidAt?: string | null;
     /** The traveller asked to cancel; the team decides the refund */
     cancellationRequestedAt?: string;
     cancellationReason?: string;

@@ -13,7 +13,7 @@ const {
     getAllReviews, deleteReview,
     getPayments, getActivity,
 } = require('../controllers/AdminController');
-const { getAllBookings, updateBookingStatus } = require('../controllers/BookingController');
+const { getAllBookings, updateBookingStatus, markBalance } = require('../controllers/BookingController');
 const { getSettings, updateSettings, toggleSection, refreshRates } = require('../controllers/SettingsController');
 const { getAllCollections, createCollection, updateCollection, deleteCollection } = require('../controllers/CollectionController');
 const { listCoupons, createCoupon, updateCoupon, deleteCoupon } = require('../controllers/CouponController');
@@ -42,6 +42,7 @@ router.delete('/users/:id', can(P.USERS), activity('user'), undoable((req) => [{
 // Bookings
 router.get('/bookings', can(P.BOOKINGS), getAllBookings);
 router.patch('/bookings/:id', can(P.BOOKINGS), activity('booking', (req) => ({ action: 'status', detail: `status: ${req.body?.status}` })), updateBookingStatus);
+router.patch('/bookings/:id/balance', can(P.BOOKINGS), activity('booking', (req) => ({ action: 'status', detail: req.body?.received === false ? 'cash balance: not received' : 'cash balance: received' })), markBalance);
 
 // Travel orders (flights & hotels) — always visible to staff, whatever the switches say
 router.get('/travel-orders', can(P.BOOKINGS), listTravelOrders);

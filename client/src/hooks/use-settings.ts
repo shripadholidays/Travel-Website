@@ -166,6 +166,8 @@ export interface SiteSettings {
     currency?: CurrencySettings;
     /** Which gateway takes payments: 'auto' = Razorpay when it has keys, otherwise Stripe */
     payments?: { gateway: PaymentGatewayChoice };
+    /** Pay an advance online (one of these percentages) and the rest in cash on the trip */
+    advancePayment?: { enabled: boolean; percents: number[] };
 }
 
 export type TravelFeature = keyof SiteSettings['features'];

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookingServicesCard } from "@/components/admin/BookingServicesCard";
 import { CurrencySettingsCard } from "@/components/admin/CurrencySettingsCard";
 import { PaymentGatewayCard } from "@/components/admin/PaymentGatewayCard";
+import { AdvancePaymentCard } from "@/components/admin/AdvancePaymentCard";
 import { PageHeader } from "@/components/admin/AdminUI";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 
@@ -104,6 +105,7 @@ export const AdminSettings = () => {
 
             <div className="grid gap-6">
                 <PaymentGatewayCard status={data?.paymentGateways} />
+                <AdvancePaymentCard value={settings?.advancePayment} />
                 <CurrencySettingsCard value={settings?.currency} />
                 <BookingServicesCard settings={settings} />
 

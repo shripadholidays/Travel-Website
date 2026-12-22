@@ -63,6 +63,8 @@ function check(s) {
     if ((s.supportSection?.chatMessages || []).some((m) => !['user', 'assistant'].includes(m.sender))) errors['supportSection.chatMessages'] = { message: 'Chat messages come from the user or the assistant.' };
     if ((s.contentSections || []).some((x) => !x.sectionId || !x.name)) errors.contentSections = { message: 'Every section needs an id and a name.' };
     if (!['auto', 'razorpay', 'stripe'].includes(s.payments?.gateway)) errors['payments.gateway'] = { message: 'Pick Automatic, Razorpay or Stripe.' };
+    const advanceProblem = require('../services/advance-payment').checkAdvanceSettings(s.advancePayment);
+    if (advanceProblem) errors.advancePayment = { message: advanceProblem };
     if (s.offerBar?.countdownEnd && Number.isNaN(new Date(s.offerBar.countdownEnd).getTime())) errors['offerBar.countdownEnd'] = { message: 'The countdown end is not a valid date.' };
     if (Object.keys(errors).length) throw new ValidationError(errors);
 }

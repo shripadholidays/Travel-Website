@@ -10,7 +10,7 @@ export const FAQS = [
     },
     {
         q: "What payment methods do you accept?",
-        a: "We accept all major credit and debit cards through our secure, PCI-compliant payment provider. Your payment information is encrypted and never stored on our servers.",
+        a: "You can pay online by card, UPI or netbanking through our secure payment provider; we never see or store your card details. You can pay in full when you book, or pay an advance online and the rest in cash during the trip, on the day it starts.",
     },
     {
         q: "Are flights included in the tour price?",
