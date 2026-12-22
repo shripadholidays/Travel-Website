@@ -22,8 +22,9 @@ import { JSDOM } from 'jsdom';
 import { config } from '@/config';
 import { FAQS } from '@/lib/faqs';
 import { LEGAL_UPDATED, PRIVACY_SECTIONS, TERMS_SECTIONS } from '@/lib/legal';
+import photoCredits from '@/data/photo-credits.json';
 import {
-    DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL,
+    DEFAULT_DESCRIPTION, PAGE_META, SITE_NAME, SITE_URL, aboutDescription,
     articleDescription, articleJsonLd, articlePath, breadcrumbJsonLd, canonicalUrl, collectionJsonLd,
     collectionPath, destinationDescription, destinationJsonLd, destinationPath, faqJsonLd, fullTitle, graph,
     headTags, itemListJsonLd, jsonLdText, organizationJsonLd, plainText, summarize, tourDescription,
@@ -46,7 +47,7 @@ interface Settings extends BusinessInfo {
         values?: { title: string; description: string }[];
     };
     features?: { flights?: boolean; hotels?: boolean };
-    navLinks?: { label: string; path: string }[];
+    navLinks?: { label: string; path: string; order?: number }[];
 }
 
 interface Page extends PageMeta {
@@ -56,6 +57,8 @@ interface Page extends PageMeta {
     lastmod?: string;
     /** Left out of the sitemap (still prerendered) */
     unlisted?: boolean;
+    /** The page's hero photo, fetched first so it shows sooner (the app renders the same image with priority) */
+    preload?: string;
 }
 
 // ── Fetching ────────────────────────────────────────────────────────────────
@@ -94,8 +97,9 @@ const money = (amount: number, currency = 'USD') => {
     }
 };
 const days = (t: Tour) => (t.duration?.days ? `${t.duration.days} days / ${t.duration.nights} nights` : '');
+// No em dashes anywhere in the site's text (owner's rule): separators are colons and commas
 const tourLine = (t: Tour) =>
-    `${link(tourPath(t), t.title)} — ${esc(t.location)}${days(t) ? `, ${esc(days(t))}` : ''}${t.price > 0 ? `, from ${esc(money(t.price, t.currency))}` : ''}`;
+    `${link(tourPath(t), t.title)}: ${esc(t.location)}${days(t) ? `, ${esc(days(t))}` : ''}${t.price > 0 ? `, from ${esc(money(t.price, t.currency))}` : ''}`;
 
 const NAV = [
     { label: 'Destinations', path: '/destinations' },
@@ -109,6 +113,7 @@ const FOOTER = [
     { label: 'FAQ', path: '/faq' },
     { label: 'Privacy Policy', path: '/privacy' },
     { label: 'Terms of Service', path: '/terms' },
+    { label: 'Photo credits', path: '/photo-credits' },
 ];
 
 function shell(body: string, nav: { label: string; path: string }[]) {
@@ -127,16 +132,17 @@ const PRERENDER_CSS = '<style>.prerender{max-width:72rem;margin:0 auto;padding:1
 
 // ── Head ────────────────────────────────────────────────────────────────────
 
-const SEO_TAG = /\s*<(title>[\s\S]*?<\/title>|meta\s+(name|property)="(description|robots|keywords|author|og:[^"]*|twitter:[^"]*)"[^>]*>|link\s+rel="canonical"[^>]*>|script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>)/gi;
+const SEO_TAG = /\s*<(title>[\s\S]*?<\/title>|meta\s+(name|property)="(description|robots|keywords|author|og:[^"]*|twitter:[^"]*)"[^>]*>|link\s+rel="canonical"[^>]*>|link\s+rel="preload"\s+as="image"[^>]*>|script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>)/gi;
 
-function headHtml(meta: PageMeta | null, siteLd: JsonLd, pageLd?: JsonLd) {
+function headHtml(meta: (PageMeta & { preload?: string }) | null, siteLd: JsonLd, pageLd?: JsonLd) {
     const tags = meta
         ? headTags(meta).filter((t) => t.value !== undefined)
             .map((t) => `<${t.tag} ${t.key}="${esc(t.keyValue)}" ${t.attr}="${esc(t.value)}">`)
         : [`<meta name="description" content="${esc(DEFAULT_DESCRIPTION)}">`];
     return [
-        `<title>${esc(meta ? fullTitle(meta.title) : `${SITE_NAME} — Curated Tours & Holiday Packages`)}</title>`,
+        `<title>${esc(meta ? fullTitle(meta.title) : fullTitle(PAGE_META.home.title))}</title>`,
         ...tags,
+        ...(meta?.preload ? [`<link rel="preload" as="image" href="${esc(meta.preload)}" fetchpriority="high">`] : []),
         `<script type="application/ld+json" data-site-jsonld>${jsonLdText(siteLd)}</script>`,
         ...(pageLd ? [`<script type="application/ld+json" data-prerendered-jsonld>${jsonLdText(pageLd)}</script>`] : []),
         PRERENDER_CSS,
@@ -170,7 +176,10 @@ async function main() {
     const collections = ((await api<{ collections: Collection[] }>('/collections'))?.collections ?? []).filter((c) => c.isActive !== false);
     const posts = ((await api<{ posts: BlogPost[] }>('/blog?limit=1000'))?.posts ?? []).filter((p) => p.status === 'published');
 
-    const nav = settings.navLinks?.length ? settings.navLinks.filter((n) => n.path.startsWith('/')) : NAV;
+    // Same order as the live menu (admin sets it)
+    const nav = settings.navLinks?.length
+        ? settings.navLinks.filter((n) => n.path.startsWith('/')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        : NAV;
     const faqs = settings.faqs?.length
         ? [...settings.faqs].sort((a, b) => a.order - b.order)
         : FAQS.map((f, i) => ({ question: f.q, answer: f.a, order: i }));
@@ -180,11 +189,11 @@ async function main() {
 
     pages.push({
         path: '/',
-        title: 'Curated Tours & Holiday Packages',
-        description: 'Browse curated tours and holiday packages to destinations worldwide with Plan Your Tours. Compare day-by-day itineraries and inclusions, then book online securely.',
+        title: PAGE_META.home.title,
+        description: PAGE_META.home.description,
         jsonLd: graph(websiteJsonLd()),
-        body: `<h1>Plan Your Tours: curated tours and holiday packages worldwide</h1>`
-            + para('Browse curated tours and holiday packages, compare day-by-day itineraries and inclusions, then book online securely.')
+        body: `<h1>${esc(PAGE_META.home.h1)}</h1>`
+            + para(PAGE_META.home.description)
             + section('Destinations', list(destinations.map((d) => link(destinationPath(d), d.name))))
             + section('Collections', list(collections.map((c) => link(collectionPath(c), c.name))))
             + section('Featured tours', list(tours.filter((t) => t.isFeatured).concat(tours.filter((t) => !t.isFeatured)).slice(0, 8).map(tourLine)))
@@ -209,6 +218,7 @@ async function main() {
             title: tourTitle(t),
             description: tourDescription(t),
             image: t.imageURL || t.images?.[0],
+            preload: t.imageURL || t.images?.[0],
             imageAlt: t.title,
             lastmod: t.updatedAt,
             jsonLd: graph(tourJsonLd(t), breadcrumbJsonLd([{ name: 'Tours', path: '/tours' }, { name: t.title, path: tourPath(t) }])),
@@ -222,7 +232,7 @@ async function main() {
                 ])
                 + rating
                 + section('Overview', para(plainText(t.overview?.about)))
-                + section('Itinerary', list((t.itinerary ?? []).map((d) => `<strong>Day ${d.day}${d.location ? ` — ${esc(d.location)}` : ''}:</strong> ${esc(d.activity)}`), 'ol'))
+                + section('Itinerary', list((t.itinerary ?? []).map((d) => `<strong>Day ${d.day}${d.location ? `, ${esc(d.location)}` : ''}:</strong> ${esc(d.activity)}`), 'ol'))
                 + section("What's included", list(included))
                 + section('Not included', list(excluded)),
         });
@@ -230,20 +240,21 @@ async function main() {
 
     pages.push({
         path: '/destinations',
-        title: 'Travel Destinations Worldwide',
-        description: 'Explore travel destinations around the world, each with its highlights, best time to visit and the tours you can book there.',
+        title: PAGE_META.destinations.title,
+        description: PAGE_META.destinations.description,
         jsonLd: destinations.length ? graph(itemListJsonLd(destinations.map((d) => ({ name: d.name, path: destinationPath(d) })))) : undefined,
         body: `<h1>Explore the World</h1>${para('From iconic landmarks to hidden gems, discover the destinations that inspire wanderlust.')}`
-            + list(destinations.map((d) => `${link(destinationPath(d), d.name)}${d.continent ? ` — ${esc(d.continent)}` : ''}`)),
+            + list(destinations.map((d) => `${link(destinationPath(d), d.name)}${d.continent ? ` (${esc(d.continent)})` : ''}`)),
     });
 
     for (const d of destinations) {
-        const destTours = (await api<{ tours: Tour[] }>(`/tours?destination=${encodeURIComponent(d.slug)}&limit=12`))?.tours ?? [];
+        const destTours = (await api<{ tours: Tour[] }>(`/tours?destination=${encodeURIComponent(d.slug)}&limit=1000`))?.tours ?? [];
         pages.push({
             path: destinationPath(d),
             title: `${d.name} Tours & Travel Guide`,
             description: destinationDescription(d),
             image: d.coverImage,
+            preload: d.coverImage,
             imageAlt: d.name,
             jsonLd: graph(destinationJsonLd(d), breadcrumbJsonLd([{ name: 'Destinations', path: '/destinations' }, { name: d.name, path: destinationPath(d) }])),
             body: `<p>${link('/destinations', 'Destinations')} › ${esc(d.name)}</p><h1>${esc(d.name)}</h1>`
@@ -263,7 +274,7 @@ async function main() {
         title: 'Tour Collections by Travel Style',
         description: 'Hand-picked tour collections grouped by travel style, such as beach getaways, adventure and trekking, culture, luxury and honeymoons.',
         jsonLd: collections.length ? graph(itemListJsonLd(collections.map((c) => ({ name: c.name, path: collectionPath(c) })))) : undefined,
-        body: `<h1>Our Collections</h1>${list(collections.map((c) => `${link(collectionPath(c), c.name)}${c.description ? ` — ${esc(summarize(c.description, 140))}` : ''}`))}`,
+        body: `<h1>Our Collections</h1>${list(collections.map((c) => `${link(collectionPath(c), c.name)}${c.description ? `: ${esc(summarize(c.description, 140))}` : ''}`))}`,
     });
 
     for (const listed of collections) {
@@ -274,6 +285,7 @@ async function main() {
             title: `${c.name} Tours`,
             description: summarize(c.description || `${c.name}: a hand-picked collection of our tours.`),
             image: c.coverImage,
+            preload: c.coverImage,
             imageAlt: c.name,
             jsonLd: graph(collectionJsonLd({ ...c, tours: cTours }), breadcrumbJsonLd([{ name: 'Collections', path: '/collections' }, { name: c.name, path: collectionPath(c) }])),
             body: `<p>${link('/collections', 'Collections')} › ${esc(c.name)}</p><h1>${esc(c.name)}</h1>${para(plainText(c.description))}${list(cTours.map(tourLine))}`,
@@ -282,11 +294,13 @@ async function main() {
 
     pages.push({
         path: '/blog',
-        title: 'Travel Magazine: Guides & Tips',
-        description: 'Trip notes and travel guides from the Plan Your Tours team in Ujjain, to help you plan your next holiday.',
+        title: PAGE_META.blog.title,
+        description: PAGE_META.blog.description,
+        // With no articles yet it is an empty page: kept out of search until there is something to read
+        noIndex: posts.length === 0,
         jsonLd: posts.length ? graph(itemListJsonLd(posts.map((p) => ({ name: p.title, path: articlePath(p) })))) : undefined,
         body: `<h1>Travel Magazine</h1>${para('Stories, tips, and guides to inspire your next adventure.')}`
-            + list(posts.map((p) => `${link(articlePath(p), p.title)}${p.excerpt ? ` — ${esc(summarize(p.excerpt, 160))}` : ''}`)),
+            + list(posts.map((p) => `${link(articlePath(p), p.title)}${p.excerpt ? `: ${esc(summarize(p.excerpt, 160))}` : ''}`)),
     });
 
     for (const listed of posts) {
@@ -298,6 +312,7 @@ async function main() {
             title: p.title,
             description: articleDescription(p),
             image: p.coverImage,
+            preload: p.coverImage,
             imageAlt: p.title,
             type: 'article',
             lastmod: p.updatedAt || published,
@@ -311,8 +326,8 @@ async function main() {
     const about = settings.aboutPage ?? {};
     pages.push({
         path: '/about',
-        title: 'About Us',
-        description: 'Who we are, how we put together our tours and what you can expect when you book a trip with us.',
+        title: PAGE_META.about.title,
+        description: aboutDescription(about),
         body: `<h1>${esc(about.heroHeadline || 'About Plan Your Tours')}</h1>${para(about.heroSubtext)}`
             + section('Our Story', para(about.storyParagraph1) + para(about.storyParagraph2))
             + section('What we stand for', (about.values ?? []).map((v) => `<h3>${esc(v.title)}</h3>${para(v.description)}`).join('')),
@@ -347,8 +362,8 @@ async function main() {
 
     pages.push({
         path: '/faq',
-        title: 'Frequently Asked Questions',
-        description: 'How to book a tour with Plan Your Tours, free cancellation up to 24 hours before departure, accepted payments, what tour prices include, travel insurance and custom itineraries.',
+        title: PAGE_META.faq.title,
+        description: PAGE_META.faq.description,
         jsonLd: graph(faqJsonLd(faqs)),
         body: `<h1>Frequently Asked Questions</h1>${para('Everything you need to know before you travel.')}${faqHtml.replace(/<h3>/g, '<h2>').replace(/<\/h3>/g, '</h2>')}`,
     });
@@ -362,6 +377,15 @@ async function main() {
             body: `<h1>${title}</h1>${para(`Last updated: ${LEGAL_UPDATED}`)}${sections.map((s) => section(s.title, para(s.body))).join('')}`,
         });
     }
+
+    const credits = (photoCredits as { subject: string; title: string; artist: string; licence: string; page: string }[])
+        .slice().sort((a, b) => a.subject.localeCompare(b.subject));
+    pages.push({
+        path: '/photo-credits',
+        ...PAGE_META.photoCredits,
+        body: `<h1>Photo credits</h1>${para('Our destination photos come from Wikimedia Commons. Each is free to use under the licence shown, and we thank the photographers who share their work.')}`
+            + list(credits.map((c) => `${esc(c.subject)}: ${link(c.page, c.title)}, by ${esc(c.artist || 'Unknown author')}, ${esc(c.licence)}`)),
+    });
 
     if (settings.features?.flights) {
         pages.push({
@@ -380,7 +404,7 @@ async function main() {
 
     // ── Write ───────────────────────────────────────────────────────────────
 
-    const siteLd = graph(organizationJsonLd(settings));
+    const siteLd = graph(organizationJsonLd({ ...settings, description: settings.aboutPage?.heroSubtext }));
     for (const page of pages) {
         const file = path.join(DIST, fileFor(page.path));
         await mkdir(path.dirname(file), { recursive: true });

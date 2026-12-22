@@ -15,6 +15,12 @@ import { useCurrency } from "@/context/CurrencyContext";
 import { DEFAULT_HERO_SLIDES, orderSlides, pickSlide, slideFilter } from "@/lib/hero-slides";
 import type { PaginatedData, Tour } from "@/types";
 
+/** Our own hero photos also come 960px wide (public/images/hero/*-960.webp): phones load that, a third of the size */
+const heroSrcSet = (src: string) =>
+    /^\/images\/hero\/[\w-]+\.webp$/.test(src) && !src.endsWith('-960.webp')
+        ? { srcSet: `${src.replace(/\.webp$/, '-960.webp')} 960w, ${src} 1920w`, sizes: '100vw' }
+        : {};
+
 /** A slide as shown to this visitor: with a personal note and the cheapest trip it leads to */
 interface ShownSlide extends HeroSlide {
     key: string;
@@ -303,6 +309,7 @@ const MobileHero = ({ slides }: { slides: ShownSlide[] }) => {
                         {loaded.has(idx) && (
                             <img
                                 src={s.image}
+                                {...heroSrcSet(s.image)}
                                 alt={isActive ? s.title : ""}
                                 loading={idx === 0 ? "eager" : "lazy"}
                                 fetchPriority={idx === 0 ? "high" : undefined}

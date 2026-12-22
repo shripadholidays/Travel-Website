@@ -1,28 +1,47 @@
 # SEO, GEO & AEO audit: release certificate
 
-1. **Application / environment:** Wandeazy (`E:\WandEazy\website`), local production build with live Turso data.
-2. **Date:** 2026-10-26.
-3. **Architecture:** Vite 7 + React 19 SPA with React Router 7 (client), Express 5 + libSQL (API).
-   Now with build-time prerendering of public pages. Hosting: Vercel (`vercel.json`) or nginx (Docker).
-4. **Routes discovered:** 41 public pages, 4 conditional or app-shell route groups, private routes, and 404 (route-inventory.md).
-5. **Routes audited:** all 41 public pages, by automated checks on every page and browser checks on each page type. App-shell and private routes: indexing behaviour checked.
-6. **Coverage:** 100% of public pages by automated checks. Manual browser checks cover representative pages of each template, not every page.
-7. **Violations discovered:** 34 (S1 1, S2 6, S3 15, S4 8, S5 4).
-8. **Fixed and verified:** 25.
-9. **Remaining:** S2: V-04 (live ratings not yet recomputed) and V-26 (seeded admin reviews shown as traveller reviews). S3: V-19 (live copy), V-33 awaiting acceptance; V-32 fixed in code, active once `SITE_REBUILD_HOOK_URL` is set. S4: V-21 awaiting acceptance.
-10–12. **Rounds:** see violation-register.md (Round 1 findings, Round 2 fixes with evidence, Round 3 adversarial findings V-27 to V-34).
-13. **Files changed:** see the commit. Main pieces: `client/src/lib/seo.ts`, `client/scripts/prerender.ts`, `client/scripts/seo-check.ts`, `client/src/components/PageTitle.tsx`, `client/src/lib/icons.ts`, `client/vercel.json`, `client/nginx.conf`, `server/src/services/rating-service.js`.
-14. **Build / types / tests:** all pass (automated-test-results.md).
-15. **Sitemap, robots, canonical, structured data:** generated from live data; every indexable page self-canonical and in the sitemap; JSON-LD parses on every page and is built from the same data as the visible content.
-16. **Performance / accessibility:** main JS 385 → 216 KB gzipped; LCP heroes now fetched first; one H1 per page. Field Core Web Vitals UNVERIFIED.
-17. **GEO / AEO:** content readable without JavaScript; consistent "Wandeazy" brand entity; no invented profiles, ratings or partners in code; FAQ answers match the enforced 24-hour cancellation rule; robots.txt open to AI crawlers.
-18. **Geographic SEO:** no physical location or service area is published, so no LocalBusiness address or location pages, and none were invented. Destination pages are travel content, not local landing pages. Not applicable beyond that.
-19. **Unverified:** see unverified-checks.md (domain, hosting env, live routing, external validators, Search Console, CWV field data).
-20. **Accepted exceptions:** none accepted yet. V-21 and V-33 await the owner.
+1. **Application / environment:** Plan Your Tours (`planyourtours.com`), repo `E:\WandEazy\website`.
+   Audited the live site and a local production build of branch `seo-audit-dec` with live data.
+2. **Date:** 2026-12-23 (second audit; the first was 2026-10-26).
+3. **Architecture:** Vite 7 + React 19 single-page app with build-time prerendering, on Vercel;
+   Express 5 API on Render; Turso database.
+4. **Routes discovered:** 27 public route patterns (68 prerendered pages: 42 tours, 9 destinations,
+   5 collections, 12 fixed pages), 9 signed-in routes, 26 admin routes, the 404.
+5. **Routes audited:** all 68 public pages by automated checks (live crawl and build check); browser
+   checks on each page type (home, tour, about, magazine, photo credits) at phone width. Signed-in and
+   admin routes: indexing rules only.
+6. **Coverage:** 100% of public pages by automated checks; representative pages in the browser.
+7. **Violations discovered this audit:** 17 (V-35 to V-50, plus V-21 carried over):
+   S2 2, S3 7, S4 6, S5 2. One more weak spot found and fixed in Round 3.
+8. **Fixed and verified:** 13 fully, 3 partly (V-36, V-39, V-48).
+9. **Remaining:** S2: V-36 (booking flow promises free cancellation, Terms say charges apply).
+   S3: V-39 (em dashes in live tour text), V-46 (home page speed, now limited by the JavaScript bundle).
+   S4: V-48 (orange contrast). S5: V-21 (tour URLs are IDs).
+10–12. **Rounds:** see `2026-12-audit.md`.
+13. **Files changed:** `client/src/lib/seo.ts`, `client/scripts/prerender.ts`, `client/scripts/seo-check.ts`,
+    `client/src/config/index.ts`, `client/src/lib/faqs.ts`, `client/vercel.json`,
+    `client/src/hooks/use-wishlist.ts`, `client/src/components/home/{Hero,PromotionalCarousel,Testimonials}.tsx`,
+    `client/src/pages/{Home,About,Blog,Destinations,FAQ,PhotoCredits}.tsx`, `client/public/images/hero/*-960.webp`,
+    `server/src/app.js`, tests.
+14. **Build / types / tests:** client 53/53, server 193/193, type check and build pass.
+15. **Sitemap, robots, canonical, structured data:** 67 URLs, each with a page and a self-canonical;
+    robots.txt unchanged (open to all crawlers, private paths blocked); structured data parses on every
+    page with absolute URLs only.
+16. **Performance / accessibility:** lab only (Lighthouse mobile, live, before fixes): performance 38
+    home / 41 tour. Fixes: hero preload on detail pages, phone-size home photos, no failing requests.
+    Not re-measured live yet (needs the deploy; PageSpeed quota was used up). Field data: none available.
+17. **GEO / AEO:** pages readable without JavaScript; the business is described in its own words with
+    its Ujjain address and country; "India and abroad" matches the catalogue; FAQ description matches the
+    visible FAQ and Terms; GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Googlebot and Bingbot all get 200.
+18. **Geographic SEO:** one real office (Ujjain) published by the owner, now as a structured address. No
+    location pages exist and none were made. Destination pages are travel guides, not local landing pages.
+19. **Unverified:** see `unverified-checks.md`.
+20. **Accepted exceptions:** none yet.
 
 ## Verdict: **ARRESTED — RELEASE BLOCKED**
 
-The code is ready, but two High findings are in the live data, not the code: tour ratings still include
-the admin's own reviews until `npm run ratings:recompute` runs (V-04), and the seeded admin reviews are
-still shown publicly (V-26). Once those are resolved, and V-19 copy is reviewed and V-21/V-33 are
-accepted, this moves to **CONDITIONAL** pending the unverified external checks after deployment.
+All code findings are fixed and tested. One High finding needs the owner: the booking panel, checkout
+and dashboard promise "free cancellation up to 24 hours before departure" (and the server refunds card
+payments automatically), while the Terms and FAQ say charges depend on the package and date. Search and
+AI engines read both. Once the owner says which is true and the wording is aligned, and the live tour
+text is cleaned of em dashes, this moves to **CONDITIONAL** pending the post-deploy checks.

@@ -116,7 +116,9 @@ describe('regions and seasons', () => {
     const send = (stops, extra = {}) => request(app).post('/api/v1/custom-trips').send(trip({ stops, ...extra }));
 
     it('lets places of one region combine, like Shimla, Leh and Srinagar', async () => {
-        const res = await send([{ placeId: 'shimla', nights: 2 }, { placeId: 'leh', nights: 3 }, { placeId: 'srinagar', nights: 2 }]);
+        // June: Leh is closed in January and February, so "40 days from now" fails in winter
+        const june = `${new Date().getFullYear() + 1}-06-01`;
+        const res = await send([{ placeId: 'shimla', nights: 2 }, { placeId: 'leh', nights: 3 }, { placeId: 'srinagar', nights: 2 }], { startDate: june });
         expect(res.status).toBe(200);
         expect(res.body.data.trip.estimate.regions).toEqual(['North India & the Himalayas']);
     });

@@ -1,6 +1,7 @@
 import { Container } from "@/components/ui/container";
 import { PageTitle } from "@/components/PageTitle";
 import credits from "@/data/photo-credits.json";
+import { PAGE_META } from "@/lib/seo";
 
 interface Credit { subject: string; title: string; artist: string; licence: string; page: string }
 
@@ -10,8 +11,8 @@ export const PhotoCreditsPage = () => {
     return (
         <div className="bg-background min-h-screen pt-24 pb-16">
             <PageTitle
-                title="Photo Credits"
-                description="The destination photos on this site come from Wikimedia Commons and are shared under free licences. Here is who took each one."
+                title={PAGE_META.photoCredits.title}
+                description={PAGE_META.photoCredits.description}
             />
             <Container className="max-w-4xl">
                 <h1 className="text-4xl md:text-5xl font-display font-bold mb-2">Photo credits</h1>

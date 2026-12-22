@@ -1,34 +1,32 @@
 # Unverified checks and owner actions
 
-## Owner actions (these block a clean release)
+Updated 2026-12-23 (second audit). Earlier owner actions from October (staff reviews, seeded reviews,
+production domain, brand name) are done.
 
-1. **Recompute tour ratings on the live database.** The code now ignores staff reviews, but stored
-   ratings only change when a review changes. Until this runs, six tours still show and send
-   "5.0 (1 review)" from the admin's own review:
-   `cd server && npm run ratings:recompute`
-2. **Remove or keep the seeded reviews (V-26).** Six reviews by "WandEazy Admin" with template text are
-   shown publicly as traveller reviews. Delete them in Admin → Reviews unless they are genuine.
-3. **Live settings copy (V-19).** In Admin → Homepage → promo slides, the "Partner" names are tourism
-   boards. Keep them only if those partnerships are real. In Admin → About, "trusted by travelers
-   worldwide" and "the best local operators on the planet" are unsupported. The new default wording is
-   in `server/src/models/site-settings-defaults.json`.
-4. **Decide on the two remaining limitations** in violation-register.md (V-21, V-33).
-5. **Turn on automatic rebuilds (V-32).** Vercel → Project → Settings → Git → Deploy Hooks → create one for the
-   production branch, then set `SITE_REBUILD_HOOK_URL=<that URL>` on the API host and restart it. The API log
-   then shows "Site rebuild requested" about 2 minutes after an edit, and a new deploy appears in Vercel.
+## Owner decisions and actions
 
-## Unverified (no access from this machine)
+1. **Cancellation wording (V-36, High).** Which is true?
+   - A: travellers can cancel free until 24 hours before departure (what the booking panel, checkout,
+     dashboard and the server do today), or
+   - B: charges depend on the package and date (what the Terms and FAQ say).
+   Whichever it is, the other wording gets changed to match.
+2. **Remove em dashes from the live tour text (V-39).** All 42 tours still have them (13 titles,
+   itineraries, overviews). The script exists: `cd server && node scripts/remove-em-dashes.js --apply`
+   (back up first). My attempt was blocked by the permission check because it writes to the live database.
+3. **Home page speed (V-46).** The loader no longer waits for a web font (14beab0); the limit is now
+   the size of the main JavaScript bundle. Splitting it further is a separate piece of work, if wanted.
+4. **Readable tour addresses (V-21).** Tour links are database IDs (`/tour/6adf8a93…`). Changing them to
+   names needs slugs and permanent redirects. Optional.
+5. **Search Console / Bing Webmaster Tools.** Submit `https://planyourtours.com/sitemap.xml` in both.
 
-| Check | Why it couldn't be verified | How to verify |
+## Unverified (cannot be checked from this machine)
+
+| Check | Why | How to verify |
 |---|---|---|
-| Production domain is `https://wandeazy.com` | Not set in any config; only hard-coded defaults and the `hello@wandeazy.com` contact email point to it | Set `SITE_URL` on the hosting build (Vercel env / Docker `--build-arg`) |
-| `APP_NAME` on the hosting provider | Local `.env` said "WandEazy" (changed to "Wandeazy"); hosted env unknown | Check Vercel env vars: `APP_NAME`/`VITE_APP_NAME` should be `Wandeazy` or unset |
-| Build-time API access on the host | The prerender needs the API during the build | Look for "prerendered 41 pages" (not "static pages only") in the deploy log |
-| nginx config (Docker image) | Docker Desktop not running | `docker compose up --build`; `curl -I localhost/nope` → 404; `/about/` → 301; `/tour/<id>` → 200 |
-| Real Vercel routing | Verified with a local emulator of `vercel.json`, not on Vercel | After deploy: `curl -I https://<site>/nope` → 404, `/about/` → 308, `/dashboard` → 200 |
-| Rich Results Test / Schema Markup Validator | External tools; site not deployed with these changes | Test `/`, one `/tour/…`, one `/blog/…`, `/faq` |
-| Indexing, coverage, sitemap acceptance | No Search Console / Bing Webmaster access | Submit `/sitemap.xml`; inspect a tour URL |
-| Core Web Vitals field data (LCP/INP/CLS, p75) | No live traffic data; only bundle sizes measured | PageSpeed Insights on the deployed home and tour pages |
-| CDN / WAF blocking of crawlers (incl. GPTBot, ClaudeBot, PerplexityBot, Google-Extended) | Hosting edge not accessible | robots.txt allows all; check the host's bot protection settings |
-| Deploy hook on the real host | No Vercel access; tested against a mocked hook | Publish a draft tour, check the API log and Vercel deployments |
-| AI answer visibility, rankings | External, not controllable by code | Post-release monitoring only |
+| `noindex` on `travel-website-nu-seven.vercel.app` | Only Vercel applies `vercel.json` | After deploy: `curl -I https://travel-website-nu-seven.vercel.app/` shows `X-Robots-Tag: noindex` |
+| `/photo-credits` answers 200 live | Needs the deploy | `curl -I https://planyourtours.com/photo-credits` |
+| API `X-Robots-Tag` live | Needs Render to deploy | `curl -I https://api.planyourtours.com/health` |
+| Lab speed after the fixes | Needs the deploy; PageSpeed daily quota used up | PageSpeed Insights on `/` and a tour page |
+| Core Web Vitals field data (LCP, INP, CLS at p75) | Not enough real traffic in Chrome's data | PageSpeed Insights "real users" section, or Search Console, once traffic builds |
+| Rich Results Test / Schema Markup Validator | External tools | Test `/`, a tour, `/faq` |
+| Indexing, rankings, AI answer mentions | External, not controllable by code | Post-release monitoring |

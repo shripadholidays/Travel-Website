@@ -33,6 +33,11 @@ export const config = {
         url:       (read('SITE_URL')    || 'https://planyourtours.com').replace(/\/+$/, ''),
     },
 
+    /** Country the business is registered in (ISO code), for its address in structured data */
+    business: {
+        country:   read('BUSINESS_COUNTRY') || 'IN',
+    },
+
     auth: {
         cookieName:    read('AUTH_COOKIE_NAME') || 'wandeazy.token',
         sidCookieName: read('SID_COOKIE_NAME')  || 'wandeazy.sid',

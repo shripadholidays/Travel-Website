@@ -141,17 +141,22 @@ export const PromotionalCarousel = () => {
 
                     {/* Dots */}
                     <div className="absolute bottom-8 left-8 z-20 flex items-center gap-4">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center">
                             {slides.map((_, i) => (
+                                // The button is a 24px tap target; the bar inside is what shows
                                 <button
                                     key={i}
                                     onClick={() => swiper?.slideToLoop(i)}
                                     aria-label={`Go to slide ${i + 1}`}
-                                    className={cn(
-                                        "h-1.5 rounded-full transition-all duration-300",
-                                        i === activeIndex ? "w-8 bg-brand-orange" : "w-1.5 bg-white/40 hover:bg-white/70"
-                                    )}
-                                />
+                                    className="group/dot h-6 min-w-6 px-[3px] flex items-center justify-center"
+                                >
+                                    <span
+                                        className={cn(
+                                            "block h-1.5 rounded-full transition-all duration-300",
+                                            i === activeIndex ? "w-8 bg-brand-orange" : "w-1.5 bg-white/40 group-hover/dot:bg-white/70"
+                                        )}
+                                    />
+                                </button>
                             ))}
                         </div>
                         <span className="text-xs font-medium text-white/60 tabular-nums">

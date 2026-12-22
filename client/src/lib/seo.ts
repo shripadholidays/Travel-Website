@@ -8,13 +8,49 @@ import type { BlogPost, Collection, Destination, Tour } from '@/types';
 export const SITE_NAME = config.app.name;
 export const SITE_URL = config.site.url;
 export const DEFAULT_DESCRIPTION =
-    'Browse and book curated tours to destinations worldwide with Plan Your Tours: day-by-day itineraries, clear inclusions and secure online booking.';
+    'Tour and holiday packages across India and abroad with Plan Your Tours: day-by-day itineraries, clear inclusions, a choice of hotels and secure online booking.';
+/** Language and region of the site's content (Indian English, prices in rupees) */
+export const OG_LOCALE = 'en_IN';
+/** Longest title, brand included, before search results cut it off */
+export const MAX_TITLE = 70;
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const LOGO_URL = `${SITE_URL}/logo-512.png`;
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export type JsonLd = Record<string, unknown>;
+
+/**
+ * Titles and descriptions of the fixed pages. The live pages (PageTitle) and the prerendered HTML
+ * (scripts/prerender.ts) both read them here, so the two can't drift apart.
+ */
+export const PAGE_META = {
+    home: {
+        title: 'Tour & Holiday Packages Across India and Abroad',
+        description: 'Holiday packages across India and abroad: pilgrimages, hill stations, beaches and honeymoons. Compare itineraries, hotels and prices, then book online.',
+        h1: 'Plan Your Tours: tour and holiday packages across India and abroad',
+    },
+    destinations: {
+        title: 'Destinations in India and Abroad',
+        description: 'The places we plan trips to in India and abroad, each with its highlights, the best time to visit and the tours you can book there.',
+    },
+    blog: {
+        title: 'Travel Magazine: Guides & Tips',
+        description: 'Trip notes and travel guides from the Plan Your Tours team in Ujjain, to help you plan your next holiday.',
+    },
+    about: {
+        title: 'About Us',
+        description: 'Who we are, how we put together our tours and what you can expect when you book a trip with us.',
+    },
+    faq: {
+        title: 'Frequently Asked Questions',
+        description: 'How to book a tour with Plan Your Tours, cancellations and refunds, accepted payments, what tour prices include, travel insurance and custom itineraries.',
+    },
+    photoCredits: {
+        title: 'Photo Credits',
+        description: 'The destination photos on this site come from Wikimedia Commons and are shared under free licences. Here is who took each one.',
+    },
+} as const;
 
 /** Absolute URL on the public site for a path such as "/tours". */
 export function absoluteUrl(path = '/'): string {
@@ -70,8 +106,11 @@ export interface HeadTag {
     value?: string;
 }
 
+/** "Page | Plan Your Tours"; a title too long for the brand keeps just the page's own words. */
 export function fullTitle(title: string): string {
-    return title === SITE_NAME || title.endsWith(`| ${SITE_NAME}`) ? title : `${title} | ${SITE_NAME}`;
+    if (title === SITE_NAME || title.endsWith(`| ${SITE_NAME}`)) return title;
+    const branded = `${title} | ${SITE_NAME}`;
+    return branded.length <= MAX_TITLE ? branded : title;
 }
 
 /** Every <meta>/<link> tag a page owns. Pages that must stay out of search get no canonical. */
@@ -90,7 +129,7 @@ export function headTags(meta: PageMeta): HeadTag[] {
         tag('link', 'rel', 'canonical', canonical),
         tag('meta', 'property', 'og:type', meta.type ?? 'website'),
         tag('meta', 'property', 'og:site_name', SITE_NAME),
-        tag('meta', 'property', 'og:locale', 'en_US'),
+        tag('meta', 'property', 'og:locale', OG_LOCALE),
         tag('meta', 'property', 'og:title', title),
         tag('meta', 'property', 'og:description', description),
         tag('meta', 'property', 'og:url', canonical),
@@ -116,6 +155,8 @@ export function graph(...nodes: (JsonLd | null | undefined | false)[]): JsonLd {
 
 export interface BusinessInfo {
     companyName?: string;
+    /** Who the business is, in its own words (the About page's intro) */
+    description?: string;
     contactEmail?: string;
     contactPhone?: string;
     address?: string;
@@ -134,10 +175,13 @@ export function organizationJsonLd(info: BusinessInfo = {}): JsonLd {
         url: `${SITE_URL}/`,
         logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
         image: DEFAULT_OG_IMAGE,
-        description: DEFAULT_DESCRIPTION,
+        description: info.description ? plainText(info.description) : DEFAULT_DESCRIPTION,
         ...(info.contactEmail && { email: info.contactEmail }),
         ...(info.contactPhone && { telephone: info.contactPhone }),
-        ...(info.address && { address: info.address }),
+        ...(info.address && {
+            // The published address is one line of text; the country is where the business is registered
+            address: { '@type': 'PostalAddress', streetAddress: info.address, addressCountry: config.business.country },
+        }),
         ...(sameAs.length > 0 && { sameAs }),
     };
 }
@@ -190,11 +234,28 @@ export const articlePath = (p: Pick<BlogPost, 'slug'>) => `/blog/${p.slug}`;
 
 const isPublished = (tour: Pick<Tour, 'status'>) => (tour.status ?? 'active') === 'active';
 
-/** "Discover Tokyo: 6-Day Tokyo Tour", or just the title when the duration or place is missing */
+/** Longest page part of a tour title, so " | Plan Your Tours" still fits after it */
+const TOUR_TITLE_MAX = MAX_TITLE - SITE_NAME.length - 3;
+
+/**
+ * "Goa Beach Escape: 4-Day Goa Tour", or "Udaipur & Mount Abu: 5-Day Tour" when the title already
+ * names the places. Never repeats them, and falls back to shorter forms instead of running long.
+ */
 export function tourTitle(tour: Tour): string {
     const days = tour.duration?.days;
-    const place = tour.location?.split(',')[0].trim();
-    return days && place ? `${tour.title}: ${days}-Day ${place} Tour` : tour.title;
+    const title = tour.title.trim();
+    if (!days) return title;
+    const place = tour.location?.split(',')[0].trim() ?? '';
+    // If the title already names any of the places, adding them again only repeats it
+    const named = place.split(/\s*(?:&|,|\band\b)\s*/i).filter(Boolean)
+        .some((part) => title.toLowerCase().includes(part.toLowerCase()));
+    // A title that already has a colon gets the length after a comma instead of a second colon
+    const join = title.includes(':') ? ', ' : ': ';
+    const options = [
+        ...(place && !named ? [`${title}${join}${days}-Day ${place} Tour`] : []),
+        `${title}${join}${days}-Day Tour`,
+    ];
+    return options.find((o) => o.length <= TOUR_TITLE_MAX) ?? title;
 }
 
 export function tourDescription(tour: Tour): string {
@@ -210,7 +271,7 @@ export function tourDescription(tour: Tour): string {
 /** A bookable tour package. Ratings only appear when real traveller reviews exist. */
 export function tourJsonLd(tour: Tour): JsonLd {
     const url = canonicalUrl(tourPath(tour));
-    const images = [tour.imageURL, ...(tour.images ?? [])].filter(Boolean);
+    const images = [tour.imageURL, ...(tour.images ?? [])].filter(Boolean).map((src) => absoluteUrl(src));
     const rating = tour.reviews?.rating ?? 0;
     const reviewCount = tour.reviews?.basedOn ?? 0;
     const validUntil = tour.validity ? new Date(tour.validity) : null;
@@ -251,7 +312,7 @@ export function destinationDescription(d: Destination): string {
 
 export function destinationJsonLd(d: Destination): JsonLd {
     const url = canonicalUrl(destinationPath(d));
-    const images = [d.coverImage, ...(d.images ?? [])].filter(Boolean);
+    const images = [d.coverImage, ...(d.images ?? [])].filter(Boolean).map((src) => absoluteUrl(src));
     return {
         '@type': 'TouristDestination',
         '@id': `${url}#place`,
@@ -278,6 +339,12 @@ export function collectionJsonLd(c: Collection): JsonLd {
         ...(c.coverImage && { primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(c.coverImage) } }),
         mainEntity: itemListJsonLd((c.tours ?? []).filter(isPublished).map((t) => ({ name: t.title, path: tourPath(t) }))),
     };
+}
+
+/** The About page's own intro says who the business is; the generic line is only a fallback */
+export function aboutDescription(about?: { heroSubtext?: string }): string {
+    const intro = plainText(about?.heroSubtext);
+    return intro.length >= 70 ? summarize(intro) : PAGE_META.about.description;
 }
 
 export function articleDescription(post: BlogPost): string {

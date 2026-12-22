@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { usePublicSettings } from "@/hooks/use-settings";
 import { FAQS } from "@/lib/faqs";
-import { faqJsonLd, graph } from "@/lib/seo";
+import { PAGE_META, faqJsonLd, graph } from "@/lib/seo";
 
 export const FAQPage = () => {
     const { data } = usePublicSettings();
@@ -18,8 +18,8 @@ export const FAQPage = () => {
     return (
         <div className="bg-background min-h-screen pt-24 pb-16">
             <PageTitle
-                title="Frequently Asked Questions"
-                description="How to book a tour with Plan Your Tours, free cancellation up to 24 hours before departure, accepted payments, what tour prices include, travel insurance and custom itineraries."
+                title={PAGE_META.faq.title}
+                description={PAGE_META.faq.description}
                 jsonLd={graph(faqJsonLd(items))}
             />
             <Container className="max-w-3xl">

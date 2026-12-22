@@ -82,7 +82,7 @@ const TestimonialCard = ({ item, index }: { item: StoryItem; index: number }) =>
                 )}
             </div>
             <div>
-                <h4 className="font-bold text-lg text-brand-blue leading-tight">{item.name}</h4>
+                <p className="font-bold text-lg text-brand-blue leading-tight">{item.name}</p>
                 {item.verified ? (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 uppercase tracking-wide">
                         <BadgeCheck className="w-3.5 h-3.5" /> Verified traveller

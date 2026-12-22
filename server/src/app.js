@@ -101,6 +101,13 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
     },
 }));
 
+// API answers are data for the website, not pages: keep them out of search results.
+// (Uploaded photos above stay indexable; robots.txt must not block the API, or Google can't render the site.)
+app.use((req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 // A built trip (with its day plans) and the trip builder's price list are bigger than other requests
 app.post('/api/v1/custom-trips', express.json({ limit: '64kb' }));

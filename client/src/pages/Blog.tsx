@@ -4,7 +4,7 @@ import { Calendar, User, ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { PageTitle } from "@/components/PageTitle";
-import { articlePath, graph, itemListJsonLd } from "@/lib/seo";
+import { PAGE_META, articlePath, graph, itemListJsonLd } from "@/lib/seo";
 import { format } from "date-fns";
 
 import { Link } from "react-router-dom";
@@ -26,8 +26,10 @@ export const BlogPage = () => {
     return (
         <div className="pt-24 pb-12 bg-background min-h-screen">
             <PageTitle
-                title="Travel Magazine: Guides & Tips"
-                description="Trip notes and travel guides from the Plan Your Tours team in Ujjain, to help you plan your next holiday."
+                title={PAGE_META.blog.title}
+                description={PAGE_META.blog.description}
+                // An empty magazine has nothing to offer a search result yet (prerender.ts does the same)
+                noIndex={!isError && blogs.length === 0}
                 jsonLd={blogs.length > 0 ? graph(itemListJsonLd(blogs.map((b) => ({ name: b.title, path: articlePath(b) })))) : undefined}
             />
             <Container>
