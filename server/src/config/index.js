@@ -16,6 +16,8 @@ const config = {
         bodyLimit:          e.BODY_LIMIT                       || '10kb',
         gracefulShutdownMs: Number(e.GRACEFUL_SHUTDOWN_MS)     || 10_000,
         apiPrefix:          e.API_PREFIX                       || '/api/v1',
+        // Render puts Cloudflare in front of every service (see utils/client-ip.js)
+        behindCloudflare:   e.BEHIND_CLOUDFLARE ? e.BEHIND_CLOUDFLARE === 'true' : e.RENDER === 'true',
     },
 
     // Turso (libSQL). Locally a SQLite file; in production the libsql:// URL and token from the Turso dashboard
@@ -27,7 +29,8 @@ const config = {
     auth: {
         jwtSecret:          e.JWT_SECRET                       || 'dev-only-insecure-secret',
         tokenMaxAgeDays:    Number(e.JWT_TOKEN_MAX_AGE_DAYS)   || 7,
-        oneTapMaxAgeMs:     Number(e.GOOGLE_ONE_TAP_MAX_AGE_MS)|| 3_600_000,
+        // The admin area holds everyone's data, so its sign-in lasts a day
+        staffTokenMaxAgeDays: Number(e.JWT_STAFF_MAX_AGE_DAYS) || 1,
         cookieName:         e.AUTH_COOKIE_NAME                 || 'wandeazy.token',
         sidCookieName:      e.AUTH_SID_COOKIE_NAME             || 'wandeazy.sid',
         cookieSameSite:     e.COOKIE_SAME_SITE                 || 'lax',
@@ -60,6 +63,16 @@ const config = {
             windowMs: Number(e.RATE_LIMIT_STRICT_WINDOW_MS) || 60 * 60_000,
             max:      Number(e.RATE_LIMIT_STRICT_MAX)        || 10,
         },
+        // Forms anyone can send: sign-up, messages, newsletter, password reset
+        form: {
+            windowMs: Number(e.RATE_LIMIT_FORM_WINDOW_MS) || 60 * 60_000,
+            max:      Number(e.RATE_LIMIT_FORM_MAX)        || 30,
+        },
+        // Emails one address can be sent through those forms, whoever is asking
+        inbox: {
+            windowMs: Number(e.RATE_LIMIT_INBOX_WINDOW_MS) || 60 * 60_000,
+            max:      Number(e.RATE_LIMIT_INBOX_MAX)        || 5,
+        },
         search: {
             windowMs: Number(e.RATE_LIMIT_SEARCH_WINDOW_MS) || 60_000,
             max:      Number(e.RATE_LIMIT_SEARCH_MAX)        || 30,
@@ -83,6 +96,12 @@ const config = {
         copyrightYear: e.EMAIL_COPYRIGHT_YEAR || new Date().getFullYear().toString(),
         // Where new inquiries / confirmed bookings are announced (optional)
         adminNotifyAddress: e.ADMIN_NOTIFY_EMAIL || '',
+    },
+
+    payments: {
+        // Without a payment gateway, bookings confirm at once on a developer's computer. On the live site they
+        // wait for the team instead: a missing key must never turn into free, confirmed trips.
+        confirmWithoutGateway: !isProd,
     },
 
     // Razorpay (Dashboard → Account & Settings → API Keys / Webhooks). Blank = no gateway: bookings confirm at once (dev only)

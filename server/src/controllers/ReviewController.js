@@ -1,4 +1,4 @@
-const { populate } = require('../db/sql');
+const { populate, paging, pageInfo } = require('../db/sql');
 const { isDuplicate, validationText } = require('../db/errors');
 const Review = require('../models/Review');
 const User = require('../models/User');
@@ -50,17 +50,17 @@ exports.createReview = async (req, res) => {
 exports.getTourReviews = async (req, res) => {
     try {
         const { tourId } = req.params;
-        const { page = 1, limit = 10 } = req.query;
+        const { page, limit, offset } = paging(req.query, 10, 100);
 
         const [reviews, total] = await Promise.all([
-            Review.find({ where: 'tour_id = ?', args: [String(tourId)], order: 'created_at DESC', limit: Number(limit), offset: (Number(page) - 1) * Number(limit) }),
+            Review.find({ where: 'tour_id = ?', args: [String(tourId)], order: 'created_at DESC', limit, offset }),
             Review.count('tour_id = ?', [String(tourId)]),
         ]);
         await populate(reviews, 'user', User, 'displayName profilePicture');
 
         return ResponseHandler.success(res, {
             reviews,
-            pagination: { total, page: Number(page), limit: Number(limit), pages: Math.ceil(total / Number(limit)) }
+            pagination: pageInfo(total, { page, limit })
         }, 'Reviews fetched successfully');
     } catch (err) {
         logger.error('Error fetching reviews', { error: err.message });

@@ -1,5 +1,5 @@
 const { all } = require('../db');
-const { Where, containsAny } = require('../db/sql');
+const { Where, containsAny, paging } = require('../db/sql');
 const { isDuplicate, validationText } = require('../db/errors');
 const Destination = require('../models/Destination');
 const ResponseHandler = require('../utils/response-handler');
@@ -48,7 +48,8 @@ async function withLiveStats(destinations) {
 exports.getDestinations = async (req, res) => {
     try {
         const admin = adminScope(req);
-        const { page = 1, limit = admin ? 500 : 20, continent, search, active } = req.query;
+        const { page, limit: perPage, offset } = paging(req.query, admin ? 500 : 20, 1000);
+        const { continent, search, active } = req.query;
         const where = new Where();
 
         if (continent) where.add('continent = ?', continent);
@@ -66,12 +67,11 @@ exports.getDestinations = async (req, res) => {
         // Public lists lead with the places that have the most tours
         let list = await withLiveStats(destinations);
         if (!admin) list.sort((a, b) => b.tourCount - a.tourCount || a.name.localeCompare(b.name));
-        const perPage = Number(limit);
-        list = list.slice((Number(page) - 1) * perPage, Number(page) * perPage);
+        list = list.slice(offset, offset + perPage);
 
         return ResponseHandler.success(res, {
             destinations: list,
-            pagination: { total, page: Number(page), limit: perPage, pages: Math.ceil(total / perPage) }
+            pagination: { total, page, limit: perPage, pages: Math.ceil(total / perPage) }
         }, 'Destinations fetched successfully');
     } catch (err) {
         logger.error('Error fetching destinations', { error: err.message });

@@ -23,7 +23,7 @@ export function ChangePasswordForm() {
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-        if (next.length < 6) return setError('The new password must be at least 6 characters.');
+        if (next.length < 8) return setError('The new password must be at least 8 characters.');
         if (next !== again) return setError('The two new passwords do not match.');
         setBusy(true);
         try {
@@ -62,12 +62,12 @@ export function ChangePasswordForm() {
                 <div className="space-y-1.5">
                     <Label htmlFor="pw-new">New password</Label>
                     <Input id="pw-new" type={type} className="h-11 rounded-xl" value={next}
-                        onChange={(e) => setNext(e.target.value)} autoComplete="new-password" minLength={6} required />
+                        onChange={(e) => setNext(e.target.value)} autoComplete="new-password" minLength={8} required />
                 </div>
                 <div className="space-y-1.5">
                     <Label htmlFor="pw-again">New password again</Label>
                     <Input id="pw-again" type={type} className="h-11 rounded-xl" value={again}
-                        onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" minLength={6} required />
+                        onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" minLength={8} required />
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Button type="submit" variant="brand" className="rounded-full px-6" disabled={busy}>

@@ -34,7 +34,7 @@ describe('API on the libSQL database', () => {
 
     describe('accounts', () => {
         it('registers, signs in, rejects a wrong password and never returns the hash', async () => {
-            const reg = await request(app).post('/api/v1/auth/register').send({ displayName: 'Mira', email: 'Mira@Example.com', password: 'secret12' });
+            const reg = await request(app).post('/api/v1/auth/register').send({ displayName: 'Mira', email: 'Mira@Example.com', password: 'violet-kite-42' });
             expect(reg.status).toBe(200);
             expect(reg.body.data.user.email).toBe('mira@example.com');
             expect(JSON.stringify(reg.body)).not.toMatch(/password|\$2[aby]\$/);
@@ -42,10 +42,10 @@ describe('API on the libSQL database', () => {
             const stored = await User.findByEmail('mira@example.com', { secrets: true });
             expect(stored.password).toMatch(/^\$2[aby]\$/);
 
-            expect((await request(app).post('/api/v1/auth/register').send({ displayName: 'Mira', email: 'mira@example.com', password: 'secret12' })).status).toBe(409);
+            expect((await request(app).post('/api/v1/auth/register').send({ displayName: 'Mira', email: 'mira@example.com', password: 'violet-kite-42' })).status).toBe(409);
             expect((await request(app).post('/api/v1/auth/login').send({ email: 'mira@example.com', password: 'wrong-pass' })).status).toBe(401);
 
-            const login = await request(app).post('/api/v1/auth/login').send({ email: 'MIRA@example.com', password: 'secret12' });
+            const login = await request(app).post('/api/v1/auth/login').send({ email: 'MIRA@example.com', password: 'violet-kite-42' });
             expect(login.status).toBe(200);
             const profile = await request(app).get('/api/v1/users/profile').set('Cookie', cookieHeader(login));
             expect(profile.body.data.user.displayName).toBe('Mira');
@@ -55,8 +55,14 @@ describe('API on the libSQL database', () => {
         it('resets a password with a valid link only, and verifies email', async () => {
             await request(app).post('/api/v1/auth/register').send({ displayName: 'Ravi', email: 'ravi@example.com', password: 'first-pass' });
             await request(app).post('/api/v1/auth/forgot-password').send({ email: 'ravi@example.com' }).expect(200);
-            const { resetPasswordToken, emailVerificationToken } = await User.findByEmail('ravi@example.com', { secrets: true });
-            expect(resetPasswordToken).toHaveLength(64);
+            // Only fingerprints of the emailed links are stored, so put in ones whose links are known
+            const resetPasswordToken = 'a'.repeat(64);
+            const emailVerificationToken = 'b'.repeat(64);
+            const ravi = await User.findByEmail('ravi@example.com', { secrets: true });
+            expect(ravi.resetPasswordToken).toHaveLength(64);
+            ravi.resetPasswordToken = User.hashToken(resetPasswordToken);
+            ravi.emailVerificationToken = User.hashToken(emailVerificationToken);
+            await User.save(ravi);
 
             expect((await request(app).post('/api/v1/auth/reset-password/not-a-token').send({ password: 'second-pass' })).status).toBe(400);
             expect((await request(app).post(`/api/v1/auth/reset-password/${resetPasswordToken}`).send({ password: 'second-pass' })).status).toBe(200);

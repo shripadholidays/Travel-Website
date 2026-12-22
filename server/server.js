@@ -20,6 +20,10 @@ const server = app.listen(PORT, () => {
         db.connect();
         await db.ping(10_000);
         await migrate();
+        // Copies kept for "Undo" are only needed for two minutes
+        const purge = () => db.run('DELETE FROM undo_log WHERE expires_at < ?', [new Date().toISOString()]).catch(() => {});
+        purge();
+        setInterval(purge, 60 * 60_000).unref();
         logger.info(`Database ready (${config.db.url.startsWith('file:') ? config.db.url : 'Turso'})`);
     } catch (err) {
         const wait = Math.min(30_000, 2_000 * attempt);

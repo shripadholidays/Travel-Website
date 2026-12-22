@@ -70,10 +70,20 @@ exports.getWriteEligibility = async (req, res) => {
 // PATCH /users/profile
 exports.updateProfile = async (req, res) => {
     try {
-        const { displayName, profilePicture } = req.body;
+        const { displayName, profilePicture } = req.body || {};
         const updates = {};
-        if (displayName) updates.displayName = displayName;
-        if (profilePicture) updates.profilePicture = profilePicture;
+        if (displayName) {
+            if (typeof displayName !== 'string' || !displayName.trim() || displayName.trim().length > 80) {
+                return ResponseHandler.fail(res, 400, 'Please enter a name of up to 80 characters.');
+            }
+            updates.displayName = displayName.trim();
+        }
+        if (profilePicture) {
+            if (typeof profilePicture !== 'string' || profilePicture.length > 1000 || !/^https:\/\/[^\s"'<>]+$/i.test(profilePicture)) {
+                return ResponseHandler.fail(res, 400, 'The picture must be a web address starting with https://');
+            }
+            updates.profilePicture = profilePicture;
+        }
 
         const user = await User.update(req.user._id, updates);
 

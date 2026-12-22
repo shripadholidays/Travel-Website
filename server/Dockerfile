@@ -10,6 +10,10 @@ RUN npm ci --omit=dev
 # Copy source
 COPY . .
 
+# Run as an ordinary user, who can only write where the app needs to
+RUN mkdir -p data logs uploads && chown -R node:node data logs uploads
+USER node
+
 ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080

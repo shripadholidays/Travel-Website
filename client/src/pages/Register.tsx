@@ -28,8 +28,8 @@ export const RegisterPage = () => {
             setError("Please fill in all fields.");
             return;
         }
-        if (password.length < 6) {
-            setError("Password must be at least 6 characters.");
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters.");
             return;
         }
         setIsLoading(true);
@@ -152,7 +152,7 @@ export const RegisterPage = () => {
                             <Label htmlFor="password">Password</Label>
                             <div className="relative">
                                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                                <Input id="password" type={showPassword ? "text" : "password"} placeholder="At least 6 characters" className="pl-10 pr-10 h-11 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+                                <Input id="password" type={showPassword ? "text" : "password"} placeholder="At least 8 characters" className="pl-10 pr-10 h-11 rounded-xl" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
                                 <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPassword ? "Hide password" : "Show password"}>
                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>

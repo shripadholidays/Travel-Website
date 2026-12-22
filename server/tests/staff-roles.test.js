@@ -328,9 +328,11 @@ describe('changing a password', () => {
 
         const g = await User.insert({ displayName: 'Gee', email: 'gee@example.com', authProvider: 'google', role: 'user' });
         expect((await request(app).get('/api/v1/users/profile').set('Cookie', cookieFor(g))).body.data.user.hasPassword).toBe(false);
-        await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(g)).send({ newPassword: 'firstpw1' }).expect(200);
-        expect((await request(app).get('/api/v1/users/profile').set('Cookie', cookieFor(g))).body.data.user.hasPassword).toBe(true);
+        const first = await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(g)).send({ newPassword: 'firstpw1' }).expect(200);
+        // A new password signs out older sign-ins; this device gets a fresh one
+        const now = first.headers['set-cookie'][0].split(';')[0];
+        expect((await request(app).get('/api/v1/users/profile').set('Cookie', now)).body.data.user.hasPassword).toBe(true);
         // Once it has a password, the current one is required
-        expect((await request(app).post('/api/v1/auth/change-password').set('Cookie', cookieFor(g)).send({ newPassword: 'another1' })).status).toBe(400);
+        expect((await request(app).post('/api/v1/auth/change-password').set('Cookie', now).send({ newPassword: 'another1' })).status).toBe(400);
     });
 });

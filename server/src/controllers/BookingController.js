@@ -1,5 +1,5 @@
 const { isId } = require('../db/ids');
-const { Where, containsAny, populate, escapeLike } = require('../db/sql');
+const { Where, containsAny, populate, escapeLike, paging, pageInfo } = require('../db/sql');
 const { validationText } = require('../db/errors');
 const Booking = require('../models/Booking');
 const Payment = require('../models/Payment');
@@ -9,6 +9,7 @@ const logger = require('../utils/logger');
 const { completePastBookings, populateBooking, BookingError, parseTravelDate, priceBooking, confirmBooking, cancelBooking: cancelBookingWithRefund, requestCancellation, travellerCanCancelDirectly } = require('../services/booking-service');
 const payments = require('../services/payments');
 const config = require('../config');
+const { sendAdminAlert } = require('../services/email-service');
 const { formatMoney } = require('../services/currency');
 const { hasPermission, PERMISSIONS } = require('../config/permissions');
 
@@ -71,8 +72,21 @@ exports.createBooking = async (req, res) => {
 
         let checkout = null;
         const gateway = pricing.totalAmount > 0 ? await payments.active() : null;
-        if (!gateway) {
-            // No payment gateway (local dev) or nothing to pay: confirm straight away.
+        const unpaid = !gateway && pricing.totalAmount > 0;
+        if (unpaid && !config.payments.confirmWithoutGateway) {
+            // The live site can't take the payment: the booking waits for the team, it is never confirmed for free
+            logger.error('No payment gateway is set up: booking left for the team', { bookingId: booking._id });
+            sendAdminAlert(`Booking to confirm by hand: ${tour.title}`, [
+                ['Why', 'Online payment is not set up, so nothing was charged'],
+                ['Traveller', `${booking.contactInfo.firstName} ${booking.contactInfo.lastName}`],
+                ['Email', booking.contactInfo.email],
+                ['Phone', booking.contactInfo.phone],
+                ['Travel date', new Date(booking.travelDate).toDateString()],
+                ['Travellers', booking.numberOfTravelers],
+                ['Total', formatMoney(booking.totalAmount, booking.currency)],
+            ], { replyTo: booking.contactInfo.email }).catch(() => {});
+        } else if (!gateway) {
+            // Nothing to pay, or a developer's computer without a gateway: confirm straight away.
             await confirmBooking(booking);
         } else {
             try {
@@ -115,7 +129,9 @@ exports.createBooking = async (req, res) => {
 
         return ResponseHandler.success(res, {
             booking: populatedBooking,
-            checkout
+            checkout,
+            // No payment to make now: the team will be in touch
+            awaitingTeam: unpaid && populatedBooking.status === 'pending',
         }, 'Booking created successfully');
     } catch (err) {
         if (err instanceof BookingError) return ResponseHandler.fail(res, err.status, err.message);
@@ -128,20 +144,21 @@ exports.createBooking = async (req, res) => {
 // GET /bookings - Get user's bookings
 exports.getUserBookings = async (req, res) => {
     try {
-        const { page = 1, limit = config.pagination.defaultLimit, status } = req.query;
+        const { status } = req.query;
+        const { page, limit, offset } = paging(req.query, config.pagination.defaultLimit, 100);
         const where = new Where().add('user_id = ?', req.user._id);
-        if (status) where.add('status = ?', status);
+        if (status) where.add('status = ?', String(status));
         await completePastBookings({ user: req.user._id });
 
         const [bookings, total] = await Promise.all([
-            Booking.find({ where: where.sql, args: where.args, order: 'created_at DESC', limit: Number(limit), offset: (Number(page) - 1) * Number(limit) }),
+            Booking.find({ where: where.sql, args: where.args, order: 'created_at DESC', limit, offset }),
             Booking.count(where.sql, where.args),
         ]);
         await populate(bookings, 'tour', TravelDestination, 'title imageURL location price currency duration');
 
         return ResponseHandler.success(res, {
             bookings,
-            pagination: { total, page: Number(page), limit: Number(limit), pages: Math.ceil(total / Number(limit)) }
+            pagination: pageInfo(total, { page, limit })
         }, 'Bookings fetched successfully');
     } catch (err) {
         logger.error('Error fetching user bookings', { error: err.message });
@@ -202,7 +219,8 @@ exports.cancelBooking = async (req, res) => {
 // GET /admin/bookings
 exports.getAllBookings = async (req, res) => {
     try {
-        const { page = 1, limit = config.pagination.adminDefaultLimit, status, search } = req.query;
+        const { status, search } = req.query;
+        const { page, limit, offset } = paging(req.query, config.pagination.adminDefaultLimit);
         const where = new Where();
         // Traveller name, email or the booking reference (the last characters of its id)
         if (search && String(search).trim()) {
@@ -226,10 +244,10 @@ exports.getAllBookings = async (req, res) => {
         const requested = await Booking.count(requests.sql, requests.args);
         if (requested) statusCounts.requested = requested;
         if (status === 'requested') where.add(OPEN_REQUEST);
-        else if (status && status !== 'all') where.add('status = ?', status);
+        else if (status && status !== 'all') where.add('status = ?', String(status));
 
         const [bookings, total] = await Promise.all([
-            Booking.find({ where: where.sql, args: where.args, order: 'created_at DESC', limit: Number(limit), offset: (Number(page) - 1) * Number(limit) }),
+            Booking.find({ where: where.sql, args: where.args, order: 'created_at DESC', limit, offset }),
             Booking.count(where.sql, where.args),
         ]);
         await populateBooking(bookings, 'title location price currency');
@@ -238,7 +256,7 @@ exports.getAllBookings = async (req, res) => {
             bookings,
             statusCounts,
             statusChanges: STATUS_CHANGES,
-            pagination: { total, page: Number(page), limit: Number(limit), pages: Math.ceil(total / Number(limit)) }
+            pagination: pageInfo(total, { page, limit })
         }, 'All bookings fetched successfully');
     } catch (err) {
         logger.error('Error fetching all bookings', { error: err.message });

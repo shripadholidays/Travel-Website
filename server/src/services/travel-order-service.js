@@ -18,13 +18,28 @@ async function refundPayment(order, amount) {
     if (!payment || payment.status !== 'completed') return;
     const refundAmount = amount ?? payment.amount;
     if (!(refundAmount > 0)) return;
-    await payments.refund(payment, refundAmount);
-    payment.status = 'refunded';
-    await Payment.save(payment);
+    // Claimed before the money moves, so two people pressing Cancel at once can't refund it twice
+    if (!await Payment.setWhere({ status: 'refunded' }, "id = ? AND status = 'completed'", [payment._id])) return;
+    try {
+        await payments.refund(payment, refundAmount);
+    } catch (err) {
+        await Payment.setWhere({ status: 'completed' }, "id = ? AND status = 'refunded'", [payment._id]);
+        throw err;
+    }
 }
 
-// Books with the supplier once payment is secured. Idempotent: only pending orders move.
+// Books with the supplier once payment is secured. Idempotent: only pending orders move, and two
+// reports of the same payment share one supplier booking (the API runs as a single process).
+const booking = new Map();
 async function finalizeOrder(order) {
+    if (!booking.has(order._id)) {
+        booking.set(order._id, bookOrder(order._id).finally(() => booking.delete(order._id)));
+    }
+    return Object.assign(order, await booking.get(order._id));
+}
+
+async function bookOrder(id) {
+    const order = await TravelOrder.findById(id);
     if (order.status !== 'pending') return order;
     try {
         const result = await withTimeout(getProvider(order.kind).book({
