@@ -9,8 +9,6 @@ Done 2026-12-23: cancellation wording and requests (V-36), em dashes removed fro
 
 3. **Home page speed (V-46).** The loader no longer waits for a web font (14beab0); the limit is now
    the size of the main JavaScript bundle. Splitting it further is a separate piece of work, if wanted.
-4. **Readable tour addresses (V-21).** Tour links are database IDs (`/tour/6adf8a93…`). Changing them to
-   names needs slugs and permanent redirects. Optional.
 5. **Search Console / Bing Webmaster Tools.** Submit `https://planyourtours.com/sitemap.xml` in both.
 
 ## Verified live after the deploy (2026-12-23, main d30dc4e)
